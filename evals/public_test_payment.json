@@ -1,0 +1,25 @@
+{
+  "base_url": "https://twiggy-genie-6nco.onrender.com",
+  "revision": "0d3e7f6",
+  "mode": "test",
+  "real_money": false,
+  "passed": true,
+  "checks": [
+    "unpaid MCP placement rejected",
+    "QR and simulation page generated",
+    "simulation created one order",
+    "replayed payment returned same order",
+    "cart cleared",
+    "used confirmation rejected"
+  ],
+  "status": "PLACED",
+  "sample_intents_rerun": 0,
+  "browser_flow": {
+    "passed": true,
+    "amount_inr": 272,
+    "qr_displayed": true,
+    "explicit_test_simulation": true,
+    "genie_received_payment_success": true,
+    "cart_cleared": true
+  }
+}

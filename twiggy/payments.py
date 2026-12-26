@@ -87,12 +87,13 @@ def install(app, commerce, user):
 <title>Twiggy test payment</title><style>body{font:18px system-ui;background:#faf7f2;padding:24px;max-width:480px;margin:50px auto}button{background:#db5125;color:white;padding:16px;border:0;border-radius:12px;font:inherit}strong{color:#a43b14}</style>
 <h1>Test payment</h1><strong>No money will be charged.</strong>
 <p>This is a Twiggy simulation, not PhonePe, UPI or a bank payment page.</p>
-<h2>INR """+html.escape(amount)+"""</h2><p>Payment status: """+html.escape(row["status"])+"""</p>
+<h2>INR """+html.escape(amount)+"""</h2><p id="paymentState">Payment status: """+html.escape(row["status"])+"""</p>
 <button id="pay" """+disabled+""">Simulate successful payment</button><p id="status" role="status"></p>
 <script>document.getElementById('pay').onclick=async()=>{
  const b=document.getElementById('pay'),s=document.getElementById('status');b.disabled=true;
  try{const r=await fetch(location.pathname,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({simulate:true})});
  const d=await r.json();if(!r.ok)throw Error(d.error?.message||'Test payment failed');
+ document.getElementById('paymentState').textContent='Payment status: PAID';
  s.textContent='Test payment successful. Order placed. Return to Genie to track it.';
  }catch(e){s.textContent=e.message;b.disabled=false}
 }</script>""",headers={"Cache-Control":"no-store","Referrer-Policy":"no-referrer",

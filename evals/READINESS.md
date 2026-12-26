@@ -70,6 +70,10 @@ No evaluator code was modified and no sample intents were executed for this docu
 
 No known public-access deployment blocker remains. Process-local rate limits, one-instance operation, demo account issuance and the absence of OAuth discovery remain documented operational limitations.
 
+### Subsequent test-payment feature
+
+The public app now uses explicit QR **test-payment mode**, with no real-money gateway connected. All 51 local tests passed in 16.04 seconds; targeted public API and browser checks passed ([evidence](public_test_payment.json)). Payment-test mode adds a REST/human payment step before order creation, including for MCP callers. Original eight-tool-only direct-checkout reproduction requires `TWIGGY_PAYMENT_MODE=demo`. The rubric estimate above predates this optional payment feature; it is not a newly measured score for payment-test mode. Original eval criteria and historical scores were not changed or rerun.
+
 ## Reproduction commands (not run for this update)
 
 From the project root:

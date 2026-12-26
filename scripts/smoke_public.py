@@ -33,9 +33,9 @@ async def main():
                     assert bool(result.isError) == blocked, name
                     return result.structuredContent
 
-                search = await call("search_restaurants", {"query": "biryani", "constraints": {"max_total": 500}})
+                search = await call("search_restaurants", {"query": "dosa", "constraints": {"max_total": 500}})
                 dishes = [d for r in search["restaurants"] for d in r["matching_dishes"]]
-                assert dishes and all(d["veg_type"] == "veg" and "peanut" not in d["allergens"] for d in dishes)
+                assert dishes and all(d["veg_type"] == "veg" and "peanut" not in d["allergens"] and 'dosa' in d['name'].lower() for d in dishes)
                 dish = dishes[0]
                 await call("get_menu", {"restaurant_id": dish["restaurant_id"]})
                 await call("add_to_cart", {"dish_id": dish["id"], "quantity": 1, "constraints": {"max_total": 500}})
