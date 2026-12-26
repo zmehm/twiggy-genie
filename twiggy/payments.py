@@ -76,28 +76,30 @@ def install(app, commerce, user):
         return row
 
     @app.get("/pay/test/{token}", response_class=HTMLResponse)
-    def test_page(token: str):
+    def test_page(token: str, request: Request):
+        from pathlib import Path
         test_only()
         with db.connect() as conn:
             row = by_token(conn,token)
-        amount = f"{row['amount_paise']/100:.2f}"
-        disabled = "disabled" if row["status"]=="PAID" or row["expires_at"]<=time.time() else ""
-        # No buyer PII, bearer token, real payment URI or third-party assets on this page.
-        return HTMLResponse("""<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Twiggy test payment</title><style>body{font:18px system-ui;background:#faf7f2;padding:24px;max-width:480px;margin:50px auto}button{background:#db5125;color:white;padding:16px;border:0;border-radius:12px;font:inherit}strong{color:#a43b14}</style>
-<h1>Test payment</h1><strong>No money will be charged.</strong>
-<p>This is a Twiggy simulation, not PhonePe, UPI or a bank payment page.</p>
-<h2>INR """+html.escape(amount)+"""</h2><p id="paymentState">Payment status: """+html.escape(row["status"])+"""</p>
-<button id="pay" """+disabled+""">Simulate successful payment</button><p id="status" role="status"></p>
-<script>document.getElementById('pay').onclick=async()=>{
- const b=document.getElementById('pay'),s=document.getElementById('status');b.disabled=true;
- try{const r=await fetch(location.pathname,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({simulate:true})});
- const d=await r.json();if(!r.ok)throw Error(d.error?.message||'Test payment failed');
- document.getElementById('paymentState').textContent='Payment status: PAID';
- s.textContent='Test payment successful. Order placed. Return to Genie to track it.';
- }catch(e){s.textContent=e.message;b.disabled=false}
-}</script>""",headers={"Cache-Control":"no-store","Referrer-Policy":"no-referrer",
-                        "X-Frame-Options":"DENY"})
+        paid = row["status"] == "PAID"
+        expired = row["expires_at"] <= time.time()
+        values = {
+            "AMOUNT": f"{row['amount_paise']/100:.2f}",
+            "QR": view(row,str(request.base_url))["qr_image"],
+            "STATE": row["status"],
+            "REFERENCE": row["id"][-8:],
+            "EXPIRES": str(row["expires_at"]),
+            "IS_PAID": "true" if paid else "false",
+            "DISABLED": "disabled" if paid or expired else "",
+            "FORM_HIDDEN": "hidden" if paid else "",
+            "SUCCESS_HIDDEN": "" if paid else "hidden",
+            "PAID_CLASS": "paid" if paid else "",
+            "INITIAL_MESSAGE": "This demo checkout expired. Return to Genie and review your cart again." if expired and not paid else "",
+        }
+        document = Path(__file__).with_name("payment.html").read_text(encoding="utf8")
+        for key,value in values.items():
+            document = document.replace("__"+key+"__", html.escape(value,quote=True))
+        return HTMLResponse(document, headers={"Cache-Control":"no-store", "Referrer-Policy":"no-referrer", "X-Frame-Options":"DENY"})
 
     @app.post("/pay/test/{token}")
     def simulate(token: str, body: TestApproval):

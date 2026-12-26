@@ -26,7 +26,9 @@ def test_test_payment_gates_rest_mcp_and_atomically_places_once(client,headers,a
     assert result['isError'] and 'PAYMENT_REQUIRED' in str(result)
     assert client.get('/api/cart',headers=headers).json()['items']
     page=client.get(path)
-    assert 'No money will be charged' in page.text and 'not PhonePe' in page.text
+    assert 'No money will be charged' in page.text and 'PhonePe' in page.text and 'Google Pay' in page.text
+    assert 'QR code for this Twiggy demo checkout' in page.text and 'Simulate payment' in page.text
+    assert '__AMOUNT__' not in page.text and '__QR__' not in page.text
     assert client.post(path,json={'simulate':False}).status_code==400
     with ThreadPoolExecutor(max_workers=2) as pool:
         responses=list(pool.map(lambda _:client.post(path,json={'simulate':True}),range(2)))
