@@ -152,7 +152,8 @@ def test_generic_dessert_search_uses_cuisine_and_retains_constraints(client,head
     args=next(e['args'] for e in events if e.get('calling')=='search_restaurants')
     assert args=={'query':None,'cuisine':'Desserts','constraints':{'max_total':500}}
     dishes=[d for e in events if isinstance(e.get('result'),list) for r in e['result'] for d in r['options']]
-    assert dishes and all(any(n in d['name'] for n in ['Rasmalai','Gulab Jamun','Fruit Custard']) for d in dishes)
+    assert dishes and all(any(n in d['name'] for n in ['Rasmalai','Gulab Jamun','Fruit Custard','Peanut Chikki','Chocolate Brownie']) for d in dishes)
+    assert all(d['price'] <= 500 and d['veg_type']=='veg' for d in dishes)
 
 
 def test_unavailable_exact_dish_cannot_be_broadened(client, headers, monkeypatch):
