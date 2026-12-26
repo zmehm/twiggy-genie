@@ -31,6 +31,17 @@ def test_seed_is_repeatable(app):
         assert conn.execute("SELECT count(*) FROM dishes").fetchone()[0]==3000
 
 
+def test_food_query_never_matches_only_restaurant_name(client, headers):
+    response = client.post("/api/restaurants/search", headers=headers,
+                           json={"query":"biryani", "constraints":{"max_total":500}})
+    assert response.status_code == 200
+    dishes = [d for r in response.json()["restaurants"] for d in r["matching_dishes"]]
+    assert all("biryani" in d["name"].casefold() for d in dishes)
+    venue = client.post("/api/restaurants/search", headers=headers,
+                        json={"query":"Chaat Hub 1"}).json()["restaurants"]
+    assert venue and all(r["name"] == "Chaat Hub 1" for r in venue)
+
+
 def test_auth_required(client):
     for path in ("/api/cart","/api/profile","/mcp"):
         assert client.get(path).status_code==401

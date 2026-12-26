@@ -34,7 +34,7 @@ def create_mcp(commerce: Commerce, hosts: list[str], origins: list[str]) -> Fast
                            max_price: Annotated[int | None, Field(ge=1, le=100000)] = None,
                            constraints: Constraints | None = None,
                            limit: Annotated[int, Field(ge=1, le=50)] = 10) -> SearchResult:
-        """Search open restaurants in the user's city with profile-safe matching dishes. Prices are rupees. Use constraints for budget, ETA, spice and additional restrictions. No matches means ask or offer alternatives; never fabricate a dish."""
+        """Search open restaurants in the user's city with profile-safe matching dishes. A query matching a catalogue food phrase searches dish names only, even if no safe/local match exists. Full restaurant names search that venue. Prices are rupees. Use constraints for budget, ETA, spice and additional restrictions. No matches means ask before substituting; never fabricate a dish."""
         return commerce.search_restaurants(user(ctx), Search(veg_only=veg_only,query=query,cuisine=cuisine,min_rating=min_rating,max_price=max_price,constraints=constraints or Constraints(),limit=limit))
 
     @mcp.tool(annotations=read)

@@ -85,8 +85,14 @@ class Commerce:
         return user, Profile.model_validate_json(user["profile_json"])
 
     def search_restaurants(self, user_id: str, request: Search) -> SearchResult:
+        from .matching import phrase_matches
         with self.db.connect() as conn:
             _, profile = self._user(conn, user_id)
+            # Decide food vs venue intent before safety/location filtering. Otherwise an
+            # unavailable food can turn into unrelated dishes at a similarly named venue.
+            dish_query = bool(request.query) and any(
+                phrase_matches(request.query, row["name"])
+                for row in conn.execute("SELECT name FROM dishes").fetchall())
             restaurants = conn.execute("SELECT * FROM restaurants WHERE city=? AND is_open=1 AND rating>=? ORDER BY rating DESC,id", (profile.city,request.min_rating)).fetchall()
             output = []
             for restaurant in restaurants:
@@ -103,8 +109,10 @@ class Commerce:
                         continue
                     if request.constraints.max_total is not None and dish["price_paise"] > request.constraints.max_total*100:
                         continue
-                    if request.query and request.query.casefold() not in (restaurant["name"]+" "+dish["name"]+" "+restaurant["cuisine"]).casefold():
-                        continue
+                    if request.query:
+                        target = dish["name"] if dish_query else restaurant["name"]+" "+dish["name"]+" "+restaurant["cuisine"]
+                        if not phrase_matches(request.query, target):
+                            continue
                     view = dish_view(dish, restaurant, profile)
                     if request.constraints.max_eta_minutes is not None and (view["eta_minutes"] is None or view["eta_minutes"] > request.constraints.max_eta_minutes):
                         continue

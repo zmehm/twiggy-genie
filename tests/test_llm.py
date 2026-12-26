@@ -137,6 +137,33 @@ def test_search_normalization_preserves_named_food_and_constraints():
     assert search_arguments({"query":"light lunch","constraints":args["constraints"]})=={
         "query":"idli","constraints":args["constraints"]}
 
+
+def test_unavailable_exact_dish_cannot_be_broadened(client, headers, monkeypatch):
+    from twiggy import agent
+    async def fake(prompt, usage, schemas):
+        # Reproduce the actual provider mistake: dropping "plain".
+        yield json.dumps({"tool":"search_restaurants","args":{"query":"dosa"}})
+    monkeypatch.setattr(agent, "generate", fake)
+    response = client.post("/api/chat", headers=headers,
+                           json={"message":"Order one plain dosa under ₹500"})
+    events = [json.loads(line) for line in response.text.splitlines()]
+    assert next(e for e in events if e.get("calling"))["args"]["query"] == "plain dosa"
+    assert next(e for e in events if "result" in e)["result"] == []
+    assert "couldn't find plain dosa" in response.text
+    assert not client.get("/api/cart", headers=headers).json()["items"]
+
+
+def test_exact_dish_guard_blocks_direct_wrong_add(client, headers, app, monkeypatch):
+    from twiggy import agent
+    with app.state.db.connect() as conn:
+        dish = conn.execute("SELECT id FROM dishes WHERE name='Masala Dosa' LIMIT 1").fetchone()
+    async def fake(prompt, usage, schemas):
+        yield json.dumps({"tool":"add_to_cart","args":{"dish_id":dish["id"],"quantity":1}})
+    monkeypatch.setattr(agent, "generate", fake)
+    response = client.post("/api/chat", headers=headers, json={"message":"Order plain dosa"})
+    assert "does not match plain dosa" in response.text
+    assert not client.get("/api/cart", headers=headers).json()["items"]
+
 def test_streamed_restaurant_name_uses_regular_spaces(client, monkeypatch):
     from twiggy import agent
     turns = []
