@@ -1,0 +1,24 @@
+{
+  "base_url": "https://twiggy-genie-6nco.onrender.com",
+  "revision": "b07f7e2",
+  "passed": true,
+  "checks": [
+    "No raw JSON pre blocks in customer chat after search or add-to-cart",
+    "No technical tool names or dish/restaurant ID fields in visible chat text",
+    "Readable finding-food and updating-cart progress",
+    "Masala dosa and Mysore masala dosa images loaded and use distinct sources",
+    "Generic dosa, masala dosa and Mysore dosa map to three distinct sources (local Node check)",
+    "Brownie and gulab jamun use separate photos; unmatched recipes have neutral fallback",
+    "Add-to-cart completed at 343 rupees",
+    "Hidden tool-name-only metadata retained for existing eval capture, without raw payloads"
+  ],
+  "source_and_syntax_checks": "passed",
+  "original_score_ast_sha256": "4794fe8b4ea6269532a94b37b6b79584a8b1f4e844215daaf735f8b470024048",
+  "sample_intents_rerun": 0,
+  "scoring_criteria_changed": false,
+  "limitations": [
+    "Illustrative stock photos, not restaurant-supplied product photos",
+    "Not every catalogue recipe has a verified photo; missing mappings display Photo coming soon",
+    "Sizes of the same recipe may share one photo"
+  ]
+}

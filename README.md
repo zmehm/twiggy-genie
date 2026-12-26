@@ -376,3 +376,12 @@ The demo UPI checkout was redesigned in `8fb2935` with PhonePe/Google Pay visual
 ### Full public demo checkout verification
 
 One fresh-account public browser scenario passed: ask for one vegetarian Masala Dosa (Large) at ₹272; “Make it two” updates the same dish to two portions at ₹544; revised preview asks for separate approval above the saved ₹500 default; only after that approval is the demo QR generated. Google Pay selection, QR loading and expiry display worked. Simulated payment showed PAID, Genie confirmed placement and the cart cleared. “Where is my order?” called `track_order` for that same order and returned OUT_FOR_DELIVERY; pushed updates subsequently reached DELIVERED. [Full flow evidence](evals/public_full_demo_flow.json). This is one targeted scenario, not a new aggregate score. No sample intents were rerun; the canonical original scorer hash was verified unchanged.
+
+
+### Customer-facing traces and recipe photos
+
+Deployed `b07f7e2` removes raw tool arguments and results from the chat DOM. Customer-visible activity uses readable progress such as “Finding matching food” and “Updating your cart”. Tool-name-only metadata stays hidden for the existing evaluator; no raw JSON payload is mounted there. Developers can inspect authenticated tool calls through MCP Inspector or browser network tools. This is a presentation change, not a network-data access boundary.
+
+Photo selection now distinguishes generic dosa, masala dosa and Mysore masala dosa, with a separate chocolate-brownie image rather than the gulab-jamun fallback. Different sizes of one recipe may share an illustrative image. Unmapped recipes show a neutral “Photo coming soon” tile; no generic curry/dessert image is silently substituted. The dataset contains no restaurant-supplied dish photos, and stock photos remain labelled illustrative. Source/CC0 credits are available under About food photos.
+
+Public search and add-to-cart checks passed: matching dosa images loaded, no raw JSON blocks or technical fields were visible, and the cart updated to ₹343. Local Node recipe-selection and JavaScript syntax checks passed. [Evidence](evals/public_customer_ui.json). The original scoring function hash was verified unchanged; no 40-intent rerun was performed.
