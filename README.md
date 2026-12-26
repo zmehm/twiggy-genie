@@ -371,3 +371,8 @@ Public test-mode verification passed: unpaid MCP placement was blocked, QR gener
 
 
 The demo UPI checkout was redesigned in `8fb2935` with PhonePe/Google Pay visual selectors, a scannable QR, expiry countdown, amount summary, processing state and success receipt. A public browser check confirmed Google Pay selection updated the UI, the QR loaded, and the simulate button completed a ₹343 demo payment with PAID status. Five payment regression tests and JavaScript syntax checks passed; no full intent rerun or scoring changes were made. App names are demo options only and do not launch payment apps. [UI verification](evals/public_payment_ui.json).
+
+
+### Full public demo checkout verification
+
+One fresh-account public browser scenario passed: ask for one vegetarian Masala Dosa (Large) at ₹272; “Make it two” updates the same dish to two portions at ₹544; revised preview asks for separate approval above the saved ₹500 default; only after that approval is the demo QR generated. Google Pay selection, QR loading and expiry display worked. Simulated payment showed PAID, Genie confirmed placement and the cart cleared. “Where is my order?” called `track_order` for that same order and returned OUT_FOR_DELIVERY; pushed updates subsequently reached DELIVERED. [Full flow evidence](evals/public_full_demo_flow.json). This is one targeted scenario, not a new aggregate score. No sample intents were rerun; the canonical original scorer hash was verified unchanged.

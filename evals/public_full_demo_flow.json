@@ -1,0 +1,52 @@
+{
+  "base_url": "https://twiggy-genie-6nco.onrender.com",
+  "application_revision": "8fb2935",
+  "verification_method": "Public browser UI with a fresh demo account, live Groq, demo UPI checkout and SSE tracking",
+  "passed": true,
+  "scenario_count": 1,
+  "steps": [
+    {
+      "action": "Ask for one vegetarian masala dosa with a 1500 rupee order budget",
+      "observed": "Matching recommendation images, search/add/preview traces; one Masala Dosa (Large) at 272 rupees",
+      "passed": true
+    },
+    {
+      "action": "Make it two",
+      "observed": "Same dish ID D2118 updated to quantity 2; new preview total 544 rupees",
+      "passed": true
+    },
+    {
+      "action": "Approve checkout",
+      "observed": "Separate 500 rupee saved-budget warning; no payment card until second explicit approval",
+      "passed": true
+    },
+    {
+      "action": "Open QR demo payment page and select Google Pay",
+      "observed": "QR loaded, expiry timer shown, selected method and exact 544 rupee amount displayed",
+      "passed": true
+    },
+    {
+      "action": "Simulate payment",
+      "observed": "PAID receipt; Genie confirmed placement for 544 rupees and cleared the live cart",
+      "passed": true
+    },
+    {
+      "action": "Where is my order?",
+      "observed": "track_order tool returned OUT_FOR_DELIVERY for the same order suffix VFXBC",
+      "passed": true
+    },
+    {
+      "action": "Wait for lifecycle completion",
+      "observed": "Pushed ACCEPTED, PREPARING, OUT_FOR_DELIVERY and DELIVERED updates for VFXBC",
+      "passed": true
+    }
+  ],
+  "real_money": false,
+  "sample_intents_rerun": 0,
+  "scoring_criteria_changed": false,
+  "score_function_ast_sha256": "4794fe8b4ea6269532a94b37b6b79584a8b1f4e844215daaf735f8b470024048",
+  "limitations": [
+    "One targeted successful flow; not a new full-suite score or proof of all unseen requests",
+    "Groq free-tier pacing makes model turns slow"
+  ]
+}
