@@ -57,7 +57,7 @@ def create_mcp(commerce: Commerce, hosts: list[str], origins: list[str]) -> Fast
 
     @mcp.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=False,openWorldHint=False))
     def preview_order(ctx: Context) -> PreviewView:
-        """Validate and quote the cart, returning a five-minute confirmation ID. Show this preview and ask the user to approve. Above ₹2,000 ask explicitly again; default-budget overrides also need approval."""
+        """Validate and quote the cart, returning a five-minute confirmation ID. Show this preview and ask the user to approve. No fixed platform budget applies. Above ₹2,000 ask explicitly again; exceeding a non-null user-chosen spending preference also needs approval."""
         return commerce.preview_order(user(ctx))
 
     @mcp.tool(annotations=ToolAnnotations(readOnlyHint=False,destructiveHint=True,openWorldHint=False))

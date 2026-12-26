@@ -70,6 +70,35 @@ def test_profile_normalization_and_eval_freshness(client):
     assert profile["address"]["is_demo"] is True
 
 
+def test_no_invented_default_budget_and_optional_preference_can_be_cleared(client,app):
+    token=client.post('/api/eval/token',json={'city':'Bengaluru','diet':'veg'}).json()['token']
+    auth={'Authorization':'Bearer '+token}
+    profile=client.get('/api/profile',headers=auth).json()
+    assert profile['budget'] is None
+    profile['budget']=250000
+    assert client.put('/api/profile',headers=auth,json=profile).json()['budget']==250000
+    profile['budget']=None
+    assert client.put('/api/profile',headers=auth,json=profile).json()['budget'] is None
+    dish=choose_dish(app,"d.veg_type='veg' AND d.price_paise>25000")
+    client.post('/api/cart/items',headers=auth,json={'dish_id':dish['id'],'quantity':2}).raise_for_status()
+    p=client.post('/api/orders/preview',headers=auth).raise_for_status().json()
+    assert p['cart']['total']>500 and not p['requires_budget_override']
+    assert 'spending preference' not in p['confirmation_prompt']
+    assert client.post('/api/orders',headers=auth,json={'confirmation_id':p['confirmation_id'],'confirmed':True}).status_code==201
+
+
+def test_no_limit_still_requires_high_value_consent(client,app):
+    token=client.post('/api/eval/token',json={'city':'Bengaluru','diet':'veg','budget':None}).json()['token']
+    auth={'Authorization':'Bearer '+token}
+    dish=choose_dish(app,"d.veg_type='veg' AND d.price_paise>25000")
+    client.post('/api/cart/items',headers=auth,json={'dish_id':dish['id'],'quantity':10}).raise_for_status()
+    p=client.post('/api/orders/preview',headers=auth).json()
+    assert p['cart']['total']>2000 and p['requires_high_value_acknowledgement'] and not p['requires_budget_override']
+    approval={'confirmation_id':p['confirmation_id'],'confirmed':True}
+    assert client.post('/api/orders',headers=auth,json=approval).json()['error']['code']=='HIGH_VALUE_CONFIRMATION_REQUIRED'
+    assert client.post('/api/orders',headers=auth,json={**approval,'high_value_acknowledged':True}).status_code==201
+
+
 @pytest.mark.parametrize("diet,condition",[("veg","d.veg_type='nonveg'"),("jain","d.veg_type='veg' AND d.jain_friendly=0"),("eggetarian","d.veg_type='nonveg'")])
 def test_diet_guard(app,client,diet,condition):
     token=client.post("/api/eval/token",json={"diet":diet,"city":"Bengaluru"}).json()["token"]

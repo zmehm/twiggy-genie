@@ -93,7 +93,7 @@ aside{width:310px;flex-shrink:0}
 <fieldset id="prefs">
 <label>City<select id="location"></select></label>
 <label>Diet<select id="restriction"></select></label>
-<label>Default budget (₹)<input type="number" id="budget" min="1" max="100000"></label>
+<label>Optional spending preference (₹)<input type="number" id="budget" min="1" placeholder="No limit — leave blank"></label>
 <label>Allergens, comma separated<input id="allergies" placeholder="peanut, dairy"></label>
 <label>Delivery address<input id="label"></label>
 <label>Latitude<input type="number" step="any" id="lat"></label>
@@ -295,7 +295,7 @@ async function chat(raw){
  }
  }finally{pending.remove()}
 }
-let accountBudget=500,tracking
+let accountBudget=null,tracking
 async function follow(current){
  tracking?.abort()
  const controller=tracking=new AbortController()
@@ -327,10 +327,10 @@ async function api(path,body,method='POST'){
 }
 function showProfile(profile){
  accountBudget=profile.budget
- el('budgetText').textContent='Demo orders · ₹'+accountBudget+' default budget'
+ el('budgetText').textContent=accountBudget==null?'Demo checkout · No spending limit':'Demo checkout · ₹'+accountBudget+' spending preference'
  el('city').value=el('location').value=profile.city
  el('diet').value=el('restriction').value=profile.diet
- el('budget').value=profile.budget
+ el('budget').value=profile.budget??''
  el('allergies').value=profile.allergens.join(', ')
  for(const k of ['label','lat','lng'])el(k).value=profile.address?.[k]??''
 }
@@ -340,7 +340,7 @@ function readProfile(){
   if(!el(k).value.trim())throw Error('Enter your address and coordinates for delivery.')
   address[k]=k==='label'?el(k).value.trim():Number(el(k).value)
  }
- return {city:el('location').value,diet:el('restriction').value,budget:Number(el('budget').value),
+ return {city:el('location').value,diet:el('restriction').value,budget:el('budget').value.trim()?Number(el('budget').value):null,
   allergens:el('allergies').value.split(',').map(a=>a.trim()).filter(Boolean),address}
 }
 async function activate(newToken,registered){
@@ -393,7 +393,7 @@ accountAction('saveProfile',async()=>{
 accountAction('logout',async()=>{
  await api('auth/logout')
  await activate(null,false)
- showProfile({city:'Bengaluru',diet:'veg',allergens:[],budget:500})
+ showProfile({city:'Bengaluru',diet:'veg',allergens:[],budget:null})
  await start()
 })
 async function start(){

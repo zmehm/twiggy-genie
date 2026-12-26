@@ -22,7 +22,7 @@ class Profile(Model):
     diet: Diet = "veg"
     allergens: list[Allergen] = Field(default_factory=list, max_length=7)
     city: str
-    budget: int = Field(default=500, ge=1, le=100000)
+    budget: int | None = Field(default=None, ge=1, description="Optional user-chosen spending preference in rupees; null means no limit")
     address: Address | None = None
 
     @field_validator("diet", mode="before")

@@ -213,12 +213,12 @@ class Commerce:
             confirmation_id, expiry = secrets.token_urlsafe(32), time.time()+300
             conn.execute("INSERT INTO previews(id,user_id,cart_version,profile_version,snapshot_json,expires_at) VALUES(?,?,?,?,?,?)", (confirmation_id,user_id,cart.version,user["profile_version"],cart.model_dump_json(),expiry))
             high = cart.total>2000
-            override = cart.total>profile.budget
+            override = profile.budget is not None and cart.total>profile.budget
             prompt = f"Confirm {len(cart.items)} item type(s) for ₹{cart.total:.2f} to {cart.address.label}?"
             if high:
                 prompt += " This exceeds ₹2,000; explicitly approve the high-value purchase."
             if override:
-                prompt += f" This exceeds your ₹{profile.budget} default budget; explicitly approve that too."
+                prompt += f" This exceeds your ₹{profile.budget} saved spending preference; explicitly approve that too."
             return PreviewView(confirmation_id=confirmation_id,expires_at=expiry,cart=cart,
                                requires_high_value_acknowledgement=high,requires_budget_override=override,confirmation_prompt=prompt)
 
@@ -247,8 +247,8 @@ class Commerce:
             raise CommerceError("QUOTE_CHANGED", "Prices, eligibility or delivery estimate changed; preview again", 409)
         if cart.total>2000 and not request.high_value_acknowledged:
             raise CommerceError("HIGH_VALUE_CONFIRMATION_REQUIRED", "Ask explicitly for approval above ₹2,000")
-        if cart.total>profile.budget and not request.budget_override_acknowledged:
-            raise CommerceError("BUDGET_CONFIRMATION_REQUIRED", "Ask explicitly before exceeding the default budget")
+        if profile.budget is not None and cart.total>profile.budget and not request.budget_override_acknowledged:
+            raise CommerceError("BUDGET_CONFIRMATION_REQUIRED", "Ask explicitly before exceeding the user's saved spending preference")
         return cart
 
     def place_order(self, user_id: str, request: Place) -> OrderView:

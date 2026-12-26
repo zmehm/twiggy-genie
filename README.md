@@ -37,7 +37,7 @@ variables; set them in your shell, as `.env` is not loaded automatically.
 
 ```powershell
 $baseUrl = 'https://twiggy-genie-6nco.onrender.com' # Or http://127.0.0.1:8000 locally
-$body = @{ diet='veg'; allergens=@('peanut'); city='Bengaluru'; budget=500 } | ConvertTo-Json
+$body = @{ diet='veg'; allergens=@('peanut'); city='Bengaluru'; budget=$null } | ConvertTo-Json
 $result = Invoke-RestMethod -Method Post -Uri "$baseUrl/api/eval/token" -ContentType 'application/json' -Body $body
 $token = $result.token
 $headers = @{ Authorization="Bearer $token" }
@@ -45,6 +45,8 @@ Invoke-RestMethod -Uri "$baseUrl/api/profile" -Headers $headers
 ```
 
 The endpoint returns exactly `{"token":"..."}` and creates a fresh user every time.
+Omit `budget` or set it to `null` for no saved spending limit. A numeric value such as
+`500` is an optional user-chosen preference, supported for existing clients and eval profiles.
 Supported diets: `veg`, `jain`, `eggetarian`, `nonveg`. Supported cities: Bengaluru,
 Mumbai, Delhi, Hyderabad, Chennai, Pune. Tokens expire after 24 hours by default.
 Evaluation users without an address receive a clearly marked **demo city-centre address**;
@@ -116,8 +118,9 @@ inside an external assistant; that assistant must enforce its conversation bound
   `nonveg`: all dish types, still subject to allergies.
 - Allergen labels: peanut, tree_nut, dairy, gluten, soy, egg, shellfish. Profile inputs
   normalize common aliases such as peanuts, milk, eggs and tree nuts.
-- Explicit `constraints.max_total` is a hard cap and cannot be overridden. The saved
-  profile budget is a default that requires approval to exceed. All money is stored
+- Explicit `constraints.max_total` is a user-requested hard cap and cannot be overridden.
+  There is no platform-imposed ₹500 budget. The optional saved profile preference
+  requires approval to exceed only when the user has set a number. All money is stored
   in integer paise; public prices/totals are rupees.
 - This demo has **zero delivery/service fees and no additional taxes**. The displayed
   total is the full simulated charge. No real-money payments or actual deliveries occur.
