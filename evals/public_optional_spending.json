@@ -1,0 +1,19 @@
+{
+  "base_url": "https://twiggy-genie-6nco.onrender.com",
+  "passed": true,
+  "saved_budget": null,
+  "quantity": 2,
+  "total_inr": 686.0,
+  "budget_override_required": false,
+  "demo_payment_amount_inr": 686.0,
+  "order_status": "PLACED",
+  "real_money": false,
+  "sample_intents_rerun": 0,
+  "application_revision": "3003dbe",
+  "browser_no_spending_limit_verified": true,
+  "optional_field_blank_verified": true,
+  "local_tests_passed": 56,
+  "original_scoring_ast_sha256": "4794fe8b4ea6269532a94b37b6b79584a8b1f4e844215daaf735f8b470024048",
+  "scoring_criteria_changed": false,
+  "prior_attempts_note": "Two earlier test attempts encountered transient HTTP 502 responses (search and account creation). Both readiness routes later returned 200; the final isolated checkout passed."
+}

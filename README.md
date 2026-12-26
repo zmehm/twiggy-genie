@@ -402,3 +402,15 @@ A named rasmalai discovery request also displayed its correct new photograph in 
 
 
 The final public dessert retest returned rasmalai, gulab jamun and fruit custard with three distinct matching images; all four displayed cards loaded without placeholders. Fourteen targeted agent/photo tests passed after the generic dessert normalization. The complete original scorer AST hash was verified unchanged. A separate agent-quality observation remains: “Show me rasmalai” added one item and previewed it despite being a browsing request; no order was placed. This is recorded in the photo report and was not counted as a photo-coverage failure or silently reported as a fully correct ordering turn.
+
+
+### Optional spending preferences; no platform budget
+
+New accounts and demos now start with `budget: null`: there is no invented ₹500 limit. Omit `budget` or send `null` when creating a profile. Account settings label the field **Optional spending preference (₹)**; leaving it blank removes the preference. Existing numeric preferences are retained until their owner changes or clears them. Numeric budgets supplied by evaluators remain supported, so the original sample profiles and scoring criteria are unchanged.
+
+Customers can add eligible items and pay the resulting cart total. A saved numeric preference prompts for approval when exceeded; it does not prevent adding items. Explicit request constraints such as “under ₹300” remain hard caps. The mandatory extra approval above ₹2,000 is a confirmation requirement, not a maximum spend. Diet, allergy, quote-expiry and payment checks remain enforced.
+
+Local verification passed **56 tests in 17.72 seconds**, including totals above ₹500 with no saved limit, clearing a preference, larger user-chosen preferences, and high-value consent. The public browser showed **No spending limit** and a blank optional field. No 40-intent rerun was performed.
+
+
+The targeted public no-limit checkout passed: a fresh profile omitted budget, two items totalled **₹686**, no budget override was required, the demo payment amount was **₹686**, the order was placed and the cart cleared. Earlier attempts hit transient HTTP 502 responses, recorded separately. [Evidence](evals/public_optional_spending.json). Reproduce with `python scripts/check_optional_spending.py https://twiggy-genie-6nco.onrender.com` against demo-payment mode. This is one targeted checkout, not a new full-suite score; the canonical original scorer hash remains unchanged.
