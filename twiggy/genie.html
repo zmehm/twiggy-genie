@@ -359,10 +359,18 @@ document.querySelector('#chatPane form').onsubmit=e=>{
  run(()=>chat(message))
 }
 for(const b of el('ideas').children)b.onclick=()=>run(()=>chat(b.textContent))
-setInterval(()=>{if(!busy&&token)run(async()=>{
- const c=await call('view_cart',{},true)
- if(c.version!==basket?.version){quote=null;draw(c)}
-})},5000)
+let refreshingCart=false
+setInterval(async()=>{
+ if(busy||refreshingCart||!token)return
+ const currentToken=token
+ refreshingCart=true
+ try{
+  const c=await call('view_cart',{},true)
+  // A background read must neither block Send nor overwrite an in-progress edit.
+  if(token===currentToken&&!busy&&c.version>(basket?.version??-1)){quote=null;draw(c)}
+ }catch{/* Foreground actions surface connection errors; polling retries later. */}
+ finally{refreshingCart=false}
+},5000)
 let toastTimer
 function notify(text){
  el('toast').textContent=text
