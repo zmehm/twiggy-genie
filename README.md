@@ -1,8 +1,9 @@
 # Twiggy Commerce + MCP
 
-The first backend milestone for Twiggy Genie: seeded food catalogue, authentication,
-user-isolated carts and orders, code-enforced ordering rules, and eight tools exposed
-by the official MCP Python SDK over authenticated Streamable HTTP at `/mcp`.
+Twiggy Genie is a chat-first food-ordering demo with streaming Groq replies, visible
+tool calls, image recommendations and a live cart. Its commerce service provides
+authentication, user-isolated carts and orders, code-enforced ordering rules, and eight
+tools exposed by the official MCP Python SDK over Streamable HTTP at `/mcp`.
 
 ## Deployment-ready model connection
 
@@ -35,11 +36,12 @@ variables; set them in your shell, as `.env` is not loaded automatically.
 ## Get a test token
 
 ```powershell
+$baseUrl = 'https://twiggy-genie-6nco.onrender.com' # Or http://127.0.0.1:8000 locally
 $body = @{ diet='veg'; allergens=@('peanut'); city='Bengaluru'; budget=500 } | ConvertTo-Json
-$result = Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/eval/token -ContentType 'application/json' -Body $body
+$result = Invoke-RestMethod -Method Post -Uri "$baseUrl/api/eval/token" -ContentType 'application/json' -Body $body
 $token = $result.token
 $headers = @{ Authorization="Bearer $token" }
-Invoke-RestMethod -Uri http://127.0.0.1:8000/api/profile -Headers $headers
+Invoke-RestMethod -Uri "$baseUrl/api/profile" -Headers $headers
 ```
 
 The endpoint returns exactly `{"token":"..."}` and creates a fresh user every time.
@@ -57,7 +59,7 @@ requests per source IP per minute per process; use gateway limits for public dep
 
 Configure MCP Inspector, Cursor, or another Streamable HTTP client with:
 
-- URL: `http://127.0.0.1:8000/mcp`
+- Public URL: `https://twiggy-genie-6nco.onrender.com/mcp` (local: `http://127.0.0.1:8000/mcp`)
 - Transport: Streamable HTTP
 - Header: `Authorization: Bearer <token>`
 
@@ -167,8 +169,9 @@ confirmations, high-value approval, concurrent placement, cancellation and lifec
 The MCP test uses the official SDK client over a real loopback HTTP server and checks
 input/output schemas and the full tool flow.
 
-Verified locally: **32 tests passed in 13.25 seconds**, including the real HTTP MCP
-integration test. One upstream Starlette warning recommends its newer test-client
+Latest recorded local verification: **45 tests passed in 14.14 seconds**, including
+the real HTTP MCP integration test and recommendation/substitution regressions.
+One upstream Starlette warning recommends its newer test-client
 HTTP dependency; the current httpx-based tests still pass.
 
 ## Genie accounts, order history and live delivery
@@ -177,7 +180,7 @@ Open Account to register with an email, password, city, diet, allergens, budget,
 
 Search accepts `veg_only` on REST and MCP. Genie subscribes to the authenticated `GET /api/orders/{order_id}/events` stream after placement. The stream replays persisted status changes and closes at delivery or cancellation. The current tab follows the latest placed order. Type “track” for a manual status check.
 
-### Local verification
+### Historical local browser verification
 
 - Official MCP Inspector CLI 1.0.9 with Node 22 discovered all eight tools with input and output schemas over authenticated Streamable HTTP and called `view_cart` successfully. The SDK integration test covers the full ordering flow.
 - Edge verified signup, logout, login, a one-to-two quantity edit and a milder swap preserving both portions. The first session timed out after the swap preview. A separate Edge session verified explicit approval and all live transitions from placement through delivery.
@@ -200,10 +203,10 @@ The harness opens four isolated Edge pages at a time. Each receives a new evalua
 | [Profile and ordering revision](evals/revised.jsonl) | 31/40 (77.5%) | 0 | 1.700 | 28.085 | 21.446 | 58.621 |
 | [Clarification and search fixes](evals/final40.jsonl) | 37/40 (92.5%) | 0 | 1.950 | 17.967 | 13.192 | 53.019 |
 | [Availability and budget fix](evals/verified40.jsonl) | 36/40 (90%) | 0 | 1.975 | 25.488 | 20.062 | 56.537 |
-| [Latest context-filter fix](evals/after_context_fix.jsonl) | 37/40 (92.5%) | 0 | 1.950 | 15.956 | 16.143 | 26.315 |
+| [Previous local-model context-filter fix](evals/after_context_fix.jsonl) | 37/40 (92.5%) | 0 | 1.950 | 15.956 | 16.143 | 26.315 |
 | [Groq free-tier full run](evals/groq40.jsonl) | 33/40 (82.5%) | 0 recorded* | 2.275* | 78.840 | 79.169 | 120.004 |
 
-Both new runs use the original [browser grader](scripts/eval_genie.py), SHA-256 `81bf7ed6e5b26b55b858781e68ce4b3209a76b7946d63a4f8a74d6bc097d5ea0`. Every supplied ID counts once. The first of these runs used 1,181,634 tokens including 885,632 cached input tokens. It missed 5, 15 and 29. The agent had implied that raising a default budget could reveal missing dishes. We changed its search instructions to preserve explicit price caps and distinguish a missing listing from a price conflict. The new runs overlapped during part of execution.
+The earlier local-model runs used the original browser grader version; its historical whole-file SHA-256 is recorded in the hash provenance section below. Every supplied ID counts once. One historical local-model run used 1,181,634 tokens including 885,632 cached input tokens. It missed 5, 15 and 29. The agent had implied that raising a default budget could reveal missing dishes. We changed its search instructions to preserve explicit price caps and distinguish a missing listing from a price conflict. Some historical runs overlapped during execution.
 
 Latency spans message submission through the completed chat turn, excluding account setup. The two runs overlapped on the same machine, so contention affects latency. Calls include the agent's initial view_cart and browser preview, excluding initialization and idle polling. Codex reported 1,062,214 tokens in the second run, including 833,792 cached input tokens and 2,392 output tokens. The first run predates usage instrumentation. The signed-in CLI provides no billed currency amount, so cost is unknown.
 
@@ -213,7 +216,7 @@ The baseline missed IDs 2, 5, 15, 22, 29 and 36. Giving the model saved dietary 
 
 ### Latest full-suite verification — Groq
 
-All 40 supplied intents ran against the Groq-backed server at port 8021 using openai/gpt-oss-120b. The result was **33/40 (82.5%)**. The original evaluator and score function are unchanged, verified by SHA-256 above. A [separate wrapper](scripts/eval_groq.py) runs one case at a time and raises response timeouts to 330 seconds for the free-tier pauses. It does not change prompts, expected outcomes, assertions or scoring.
+All 40 supplied intents ran against the Groq-backed server at port 8021 using openai/gpt-oss-120b. The result was **33/40 (82.5%)**. This remains the latest recorded full Groq run, not a full-suite score for the current public build. Original scoring criteria and the score function are unchanged; browser stream capture was subsequently repaired. See hash provenance below. A [separate wrapper](scripts/eval_groq.py) runs one case at a time and raises response timeouts to 330 seconds for the free-tier pauses. It does not change prompts, expected outcomes, assertions or scoring.
 
 The run averaged 78.840 seconds per intent, with a 79.169-second median and 120.004-second P95. These timings include server-side pacing and provider waits, and cannot be compared directly with earlier concurrently executed local-model runs.
 
@@ -244,7 +247,7 @@ python -X utf8 scripts/eval_summary.py evals/groq40.jsonl
 
 ### Previous full-suite verification — local model
 
-All 40 original intents ran in isolated Edge pages against the restarted server after the search-context fix. The original scoring script SHA-256 is unchanged. The run passed 37/40 (92.5%) with zero recorded constraint violations, zero unapproved placements and zero runtime errors. Mean tool calls were 1.95 and mean latency was 15.956 seconds. Median latency was 16.143 seconds and P95 was 26.315 seconds.
+All 40 original intents ran in isolated Edge pages against the earlier local-model server after the search-context fix, using the then-current original grader. That historical run passed 37/40 (92.5%) with zero recorded constraint violations, zero unapproved placements and zero runtime errors. It is not the current Groq result. Mean tool calls were 1.95 and mean latency was 15.956 seconds. Median latency was 16.143 seconds and P95 was 26.315 seconds.
 
 The remaining failures are IDs 5, 15 and 29. Pune has no Paneer Biryani listing for 5, and Delhi and Pune have no Chicken Biryani listings for 15 and 29. Genie asked before substituting. All three count as failures under the original preview requirements. Intent 31 passed this full run.
 
@@ -288,11 +291,11 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for implementation details.
 
 ## Adversarial stress assessment
 
-The isolated real-HTTP MCP stress run passed 15/15 scenario families and 100/100 search requests at concurrency 10. Mean request latency was 0.936 seconds and P95 was 1.700 seconds. See [the readiness assessment](evals/READINESS.md) for the provisional 79/100 rubric score, limitations and reproduction commands. These are local tool-level results.
+The historical isolated real-HTTP MCP stress run passed 15/15 scenario families and 100/100 search requests at concurrency 10. Mean request latency was 0.936 seconds and P95 was 1.700 seconds. These are local tool-level results, not a public PostgreSQL load test. See [the submission readiness assessment](evals/READINESS.md) for the provisional **89/100** rubric estimate, evidence and limitations. The estimate is not an official score or an intent success rate.
 
 ## Targeted fixes after the Groq run
 
-The 33/40 Groq result remains unchanged. No full eval or live Groq request was run to verify these fixes.
+The 33/40 Groq result remains unchanged. Initial verification used local regressions and a synthetic browser stream; subsequent targeted live Groq results are recorded below.
 
 - Intent 2: description-only queries such as light lunch map to the real dish keyword idli. Named dish searches remain intact, and price, diet, allergen and ETA constraints are retained.
 - Intent 30: preference-only requests with eligible search results return recommendations containing actual returned dish names, restaurant names and prices, rather than requiring another model turn to restate the results.
@@ -300,9 +303,17 @@ The 33/40 Groq result remains unchanged. No full eval or live Groq request was r
 
 Verification used seven targeted Python tests and a synthetic Edge chat stream with Response.text deliberately disabled. The browser check captured both reply text and usage without calling Groq. Run it with system Python and Playwright installed using `python -X utf8 tests/browser_capture_check.py` against a local app at port 8021.
 
-The score function AST SHA-256 is `18d4568d88c73777a543f62f95f25e2ad97f5bb659003d343ccae1bb4cf63aba`. The free-tier wrapper checks that scoring hash. The evaluator's transport changed, so its old whole-file hash describes historical runs only. All original assertions and expected outcomes are retained.
+### Scoring hash provenance
 
-Restart the app to load the agent changes. Real-provider outcome improvements remain unmeasured.
+These hashes measure different artifacts or text decodings; they are not different scoring policies. All original assertions, expected outcomes and the 40-case denominator are retained.
+
+| Hash | Meaning |
+| --- | --- |
+| `81bf7ed6e5b26b55b858781e68ce4b3209a76b7946d63a4f8a74d6bc097d5ea0` | Historical whole-file grader hash quoted for earlier runs. Browser capture later changed, so this is not a current-file integrity claim. |
+| `18d4568d88c73777a543f62f95f25e2ad97f5bb659003d343ccae1bb4cf63aba` | Legacy score-function AST hash produced by incorrectly decoding UTF-8 source as Windows CP1252. This interpretation changes Unicode string literals; it is not the canonical runtime-source hash. |
+| `4794fe8b4ea6269532a94b37b6b79584a8b1f4e844215daaf735f8b470024048` | Canonical score-function AST hash with UTF-8 source decoding, verified during this documentation update. The current Groq wrapper checks this value. |
+
+The canonical value is SHA-256 of UTF-8-encoded `ast.dump(score_node)`, with source read as `utf-8-sig`. The two AST values were reproduced from the same current source using their respective decodings. Repairing browser NDJSON capture and correcting the wrapper's decoding guard did not alter the score function or its criteria. No evaluator code was changed or intents executed during this documentation update.
 
 ### Groq targeted verification after restart
 
@@ -320,13 +331,13 @@ Genie normalizes Unicode word-space characters in streamed assistant text and st
 
 After restart, only intent 6 was run against Groq. It passed with zero recorded constraint violations, two tool calls and 41.327 seconds latency. The targeted regression also covers narrow non-breaking and non-breaking spaces split across model deltas. See [the intent 6 trace](evals/groq_intent6_spacing.jsonl). Historical full-suite scores remain unchanged.
 
-## Free-tier PostgreSQL deployment preparation
+## Live free-tier PostgreSQL deployment
 
 The current Blueprint selects Render Free with no attached disk. Set DATABASE_URL to a Neon PostgreSQL TLS connection string and LLM_API_KEY to the Groq key. Cloud startup requires PostgreSQL and cannot silently fall back to local SQLite.
 
 The database adapter supports PostgreSQL and retains SQLite for local development. scripts/migrate_postgres.py copies the existing SQLite database into an empty Neon database without overwriting target records. See [DEPLOYMENT.md](DEPLOYMENT.md) for ordering and transaction details.
 
-42 existing local tests passed after this change. The live service uses a fresh Neon database, seeded from the supplied catalogue, as explicitly authorized. Existing local SQLite users, carts and orders were left intact and were not copied. Historical full-suite scores and the original scoring criteria remain unchanged; no full 40-intent rerun was performed for deployment.
+The database adapter initially passed 42 local tests; the latest suite passed 45. The live service uses a fresh Neon database, seeded from the supplied catalogue, as explicitly authorized. Existing local SQLite users, carts and orders were left intact and were not copied. The migration script refuses a populated destination: do not run it against the live database. Render Free can sleep and incur cold starts; persisted simulator events catch up after wake-up. Historical full-suite scores and the original scoring criteria remain unchanged; no full 40-intent rerun was performed for deployment.
 
 ## Public deployment smoke verification
 

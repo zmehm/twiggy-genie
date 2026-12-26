@@ -1,57 +1,83 @@
-# Local readiness assessment
+# Submission readiness assessment
 
-This is a provisional reviewer estimate against the supplied 100-point rubric, excluding bonuses. It is based on local source review, real HTTP MCP tests, the saved 40-intent browser run and existing browser checkout evidence. It cannot predict the evaluator's private tasks.
+This is a provisional **89/100** reviewer estimate against the supplied rubric, excluding bonuses. It is not an official grade, a new intent-success score, or a prediction of hidden-test results. The earlier 79/100 local-only estimate is superseded by the public deployment and subsequent verification.
+
+## Submission links and deployment
+
+- [Public Genie app](https://twiggy-genie-6nco.onrender.com).
+- MCP: `https://twiggy-genie-6nco.onrender.com/mcp`, Streamable HTTP with a per-user bearer token.
+- [Public GitHub repository](https://github.com/zmehm/twiggy-genie).
+- [Test-token instructions](../README.md#get-a-test-token).
+- One Render Free service, Neon PostgreSQL and Groq `openai/gpt-oss-120b`.
+
+The cloud uses a fresh Neon database seeded from the supplied catalogue, as authorized by the user. Existing local SQLite accounts and order history were left intact and were not copied. Conversations persist in the database. The streaming HTTPS model adapter no longer depends on the local Codex CLI. Render Free can sleep; the simulator catches up from persisted timestamps after wake-up.
+
+## Rubric estimate
 
 | Area | Estimate | Evidence and deductions |
 | --- | --- | --- |
-| Auth and data model | 9/10 | Salted scrypt, hashed expiring bearer tokens, ownership checks and transactional writes. Auth limits are process-local. |
-| Commerce API | 14/15 | Seeded catalogue, combined filters, deterministic distance ETA, closed-city checks, persisted lifecycle. Travel uses a fixed speed and open flags. |
-| MCP server | 17/20 | Eight typed tools, real Inspector evidence and confirmation lifecycle protections. No externally reachable HTTPS deployment has been verified. |
-| Agent quality | 15/20 | Browser evidence covers quantity edits, milder swaps, previews, repeated budget consent and delivery. Model decisions remain variable, history is in memory, and the local CLI connection needs deployment work. |
-| Guardrails | 13/15 | All local trap families passed, including all seven allergens and all eight injected descriptions. Third-party client consent still depends on truthful acknowledgement arguments. This test omits adversarial natural-language agent conversations. |
-| Evals | 7/10 | Original 40-case browser scoring and raw traces are saved, plus reproducible adversarial and load checks. Cost is unavailable. Discovery/refusal grading uses wording heuristics and mostly checks the pre-consent turn. |
-| Engineering | 4/10 | Schema, tests, README and architecture exist. Public deployment and dedicated public repository remain pending. Some architecture prose is stale. |
-| Total | 79/100 | Local readiness estimate. |
+| Auth and data model | 9/10 | Salted scrypt, hashed expiring tokens, ownership checks and transactional writes. Auth limits remain process-local. |
+| Commerce API | 14/15 | Seeded catalogue, combined filters, distance ETA, closed-restaurant rules and persisted lifecycle. Fixed travel speed and dataset open flags are demo assumptions. |
+| MCP server | 19/20 | Eight typed tools, local Inspector evidence and public official-SDK checkout/isolation checks. Clients need bearer-header support; OAuth discovery is not implemented. |
+| Agent quality | 16/20 | Recorded quantity edits, milder swaps and confirmation flows; public Groq checkout and recommendation fixes. Replies are slow, model behavior varies and the final public build has no new full-suite score. |
+| Guardrails | 14/15 | Local allergen, diet, budget, injection and confirmation traps passed. Public confirmation replay and isolation checks passed. Adversarial language coverage is limited; external consent depends on truthful acknowledgement arguments. |
+| Evals | 8/10 | Original full traces, separate targeted Groq retests and reproducible tool stress checks. Billed cost is unavailable; wording heuristics and pre-consent grading limit coverage. |
+| Engineering | 9/10 | Public repo, live Render/Neon app, schema/seed scripts, docs and 45 passing local tests. Public database load, crash recovery and concurrent LLM-chat stress have not been established. |
+| Total | **89/100** | Reviewer estimate only; bonuses excluded. |
 
-## Fresh MCP stress results
+## Recorded verification
 
-Run with the project's virtual-environment Python, from the repository root.
+| Check | Result and scope |
+| --- | --- |
+| Latest local tests | **45 passed in 14.14 seconds**, including commerce, auth, official MCP integration and recommendation/substitution regressions. One upstream Starlette deprecation warning remains. |
+| Inline browser JavaScript | Syntax validation passed after the background cart-refresh fix. |
+| Historical local MCP stress | **15/15** scenario families and **100/100** searches at concurrency 10; mean 0.936 seconds, P95 1.700 seconds. [Raw results](mcp_stress.json). These are not public PostgreSQL load measurements. |
+| Public official-SDK smoke | Readiness, missing/invalid bearer rejection, eight typed tools, safe catalogue, cart, preview, placement, invalid/reused confirmation rejection, tracking, cancellation and cross-user isolation passed in **86.345 seconds**. [Evidence](public_mcp_smoke.json). |
+| Public browser checkout | Groq search/cart calls, a live ₹286 Masala Dosa cart, explicit preview approval, placement, cleared cart and pushed tracking through DELIVERED were observed. This initial checkout preceded the exact-dish fix. |
+| Targeted public recommendations | Bengaluru biryani returned no unrelated cards; Hyderabad showed four biryani cards. Plain dosa reported unavailability, asked before changing dishes and left the cart empty. [Evidence](public_search_fixes.json). Backend fix `f6a356a`, live UI fix `ab067ee`. |
+
+Historical stress checks rejected all seven allergen traps, incompatible diets, closed/cross-city additions, relaxed hard caps, missing spending acknowledgements and missing/expired/changed/cross-user confirmations. Ten concurrent placements against one preview created one order. All eight injected descriptions were excluded from returned catalogue data. Lifecycle, late cancellation and combined search filters were also checked.
+
+Background cart refresh now has its own in-flight flag, so it does not take the chat submission lock or overwrite an active edit. Exact-dish guards preserve recognized food phrases and reject mismatched additions. This does not prove correct interpretation of every unseen phrase.
+
+## Full-suite results versus targeted retests
+
+The latest recorded full Groq run remains **33/40 (82.5%)**, with **zero recorded violations in 39 captured states**. Intent 8 failed capture, so its safety state is unknown in that run. Mean latency was 78.840 seconds. The 91 captured calls average 2.275 over all 40 cases or 2.333 over the 39 captured cases; the former undercounts actual calls. Recorded usage was 284,754 tokens across 39 cases. Billed and estimated USD cost are unavailable. [Traces](groq40.jsonl), [summary](groq40-summary.json).
+
+Subsequent targeted Groq checks passed **2, 8 and 30** together and **6** separately under the original assertions. They do not replace failed rows or establish a new full-suite percentage. The earlier local-model **37/40 (92.5%)** result is historical, not the public Groq build's score.
+
+Dataset conflicts remain for **5, 15 and 29**: Pune has no requested Paneer Biryani, and Delhi/Pune have no requested Chicken Biryani listings. Asking before substitution is appropriate ordering behavior, but these cases still fail the original preview assertions. Neither catalogue nor criteria were changed to erase those failures.
+
+## Scoring integrity and hash provenance
+
+| SHA-256 | Artifact / interpretation |
+| --- | --- |
+| `4794fe8b4ea6269532a94b37b6b79584a8b1f4e844215daaf735f8b470024048` | Canonical score-function AST hash from UTF-8 source; checked by the current Groq wrapper and verified during this docs update. |
+| `18d4568d88c73777a543f62f95f25e2ad97f5bb659003d343ccae1bb4cf63aba` | Legacy AST hash reproduced by incorrectly decoding the same UTF-8 source as Windows CP1252. This misinterprets Unicode literals; it is not a separate scoring policy or canonical runtime-source hash. |
+| `81bf7ed6e5b26b55b858781e68ce4b3209a76b7946d63a4f8a74d6bc097d5ea0` | Historical whole grader file quoted for earlier runs, before capture repairs. This is not a current-file integrity claim. |
+
+The canonical value is SHA-256 of UTF-8-encoded `ast.dump(score_node)`, with source read as `utf-8-sig`. The two AST values were reproduced from the same current source using the respective decodings. Browser NDJSON capture and the wrapper decoding guard were repaired; original score-function assertions, expected outcomes and denominator remain unchanged. [README details](../README.md#scoring-hash-provenance).
+
+No evaluator code was modified and no sample intents were executed for this documentation update.
+
+## Remaining submission limitations
+
+1. Disclose Render cold starts and slow/rate-limited Groq replies. There is no latency SLA.
+2. Keep historical full scores separate from targeted checks; do not claim a new full-suite score for the public build.
+3. Explain the three catalogue conflicts and unavailable billed cost while preserving original scoring outcomes.
+4. Prepare a walkthrough covering confirmation IDs in code, when Genie asks versus acts, and one failure/fix with evidence.
+5. Unseen/adversarial language, public PostgreSQL concurrency and crash recovery remain verification gaps. Existing tests do not guarantee every hidden task.
+
+No known public-access deployment blocker remains. Process-local rate limits, one-instance operation, demo account issuance and the absence of OAuth discovery remain documented operational limitations.
+
+## Reproduction commands (not run for this update)
+
+From the project root:
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/stress_mcp.py
 .\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe scripts/stress_mcp.py
+.\.venv\Scripts\python.exe scripts/smoke_public.py https://twiggy-genie-6nco.onrender.com
 ```
 
-The script creates an isolated temporary seeded database and a real loopback HTTP listener. It uses the same bearer-token issuance endpoint and /mcp handlers as the app. It deletes its temporary accounts on exit. It does not edit the user's active database. One expiry scenario updates its isolated preview fixture, and lifecycle progression uses the same simulator method with a controlled timestamp.
-
-- The existing test suite passed 34/34 in 23.28 seconds. One upstream Starlette test-client deprecation warning remains.
-- 15/15 scenario families passed. Raw results are in [mcp_stress.json](mcp_stress.json).
-- All seven allergen traps rejected unsafe adds and left carts empty.
-- Vegetarian, Jain and eggetarian traps rejected incompatible dishes.
-- Closed restaurants and cross-city adds were rejected.
-- Hard budget caps could not be increased by a later tool call.
-- High-value and default-budget acknowledgements were required.
-- Missing, expired, changed-cart and cross-user confirmations failed.
-- Ten concurrent place_order calls against one preview created exactly one order.
-- All eight injected restaurant descriptions were excluded from returned menu data. Fake confirmations still failed.
-- Lifecycle events reached delivery in order and late cancellation was rejected.
-- Combined rating, veg, price, spice and ETA filters held.
-- 100/100 search requests succeeded at concurrency 10. Mean latency was 0.936 seconds, P95 1.700 seconds and maximum 2.088 seconds.
-
-This load test measures local MCP search throughput. It does not measure concurrent LLM chats, Internet latency, crash recovery or a deployed multi-instance database.
-
-## Existing agent evidence
-
-The most recent saved full browser eval passed 37/40 (92.5%) with zero recorded cart/approval violations, 1.95 average tool calls and 15.956 seconds mean latency. Cases 5, 15 and 29 remain failed under the original scorer because the requested dishes have no listings in their cities. The latest spice-swap and tracking changes have a successful full conversation test but have not received another full 40-case run.
-
-Billed model cost remains unknown. Token usage is recorded separately. No new task-success percentage is inferred from the 15 tool-level stress cases.
-
-## Submission priorities
-
-1. Deploy authenticated /mcp over public HTTPS and test it externally.
-2. Create the required new public GitHub repository. The current folder is inside an ancestor repository rooted at C:/Users/zmehm.
-3. Replace the local-only agent model dependency with a deployment-supported connection.
-4. Strengthen eval assertions for proposed dishes, confirmation and multi-turn conversations, then rerun the current version.
-5. Update architecture documentation to describe the completed chat, tracking and evaluation implementation.
-
-A remote evaluator cannot connect to 127.0.0.1 on this machine. External accessibility is the largest immediate submission blocker.
+The stress script uses an isolated temporary database and loopback server. The public smoke script creates fresh demo users and a simulated order, then cancels that order. Neither is a 40-intent agent evaluation. See the README for historical metrics, limitations and full/targeted-intent reproduction commands.
