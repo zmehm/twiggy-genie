@@ -1,0 +1,20 @@
+{
+  "base_url": "https://twiggy-genie-6nco.onrender.com",
+  "revision": "8fb2935",
+  "demo_only": true,
+  "real_money": false,
+  "passed": true,
+  "checks": [
+    "PhonePe selected initially",
+    "Google Pay selection updates method hint and summary",
+    "QR image loaded",
+    "expiry countdown displayed",
+    "simulate payment shows processing state",
+    "server-confirmed success hides payment form and shows PAID receipt",
+    "return-to-Genie link present"
+  ],
+  "amount_inr": 343,
+  "payment_regression_tests_passed": 5,
+  "javascript_syntax": "passed",
+  "sample_intents_rerun": 0
+}
