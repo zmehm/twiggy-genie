@@ -4,7 +4,7 @@ The Dockerfile and Render Blueprint run one long-lived service with SQLite on a 
 
 ## Configure the model
 
-Set LLM_API_KEY as a server-side secret, or use OPENAI_API_KEY. LLM_BASE_URL defaults to https://api.openai.com/v1 and LLM_MODEL defaults to gpt-4.1-mini. A compatible provider must support streaming Chat Completions with native function tools and include_usage. The adapter never launches the Codex CLI.
+Set LLM_API_KEY as a server-side secret, or use OPENAI_API_KEY. LLM_BASE_URL defaults to https://api.openai.com/v1 and LLM_MODEL defaults to gpt-4.1-mini in code. The submitted Render Blueprint selects Groq openai/gpt-oss-120b and https://api.groq.com/openai/v1. A compatible provider must support streaming Chat Completions with native function tools and include_usage. The adapter never launches the Codex CLI.
 
 Optional LLM_INPUT_USD_PER_MILLION, LLM_CACHED_INPUT_USD_PER_MILLION and LLM_OUTPUT_USD_PER_MILLION produce estimated USD costs from reported token usage. Set rates using the pricing for the selected model. Omit them to report cost as unavailable. Estimates are distinct from billed charges.
 
@@ -12,7 +12,7 @@ Credentials remain in the backend environment. The browser receives text, commer
 
 ## Render deployment
 
-1. Put this project in a new public repository created for the submission.
+1. The dedicated public repository is https://github.com/zmehm/twiggy-genie.
 2. Create a Render Blueprint from render.yaml. The configuration requests a paid service and 1 GB persistent disk. Review the platform's quoted price before activating it.
 3. Supply LLM_API_KEY in the Render dashboard.
 4. Render's external origin is added to the host and MCP-origin allowlists automatically. For another host set TWIGGY_PUBLIC_URL to its canonical HTTPS origin.
@@ -40,7 +40,7 @@ Use database-native SQLite backup or stop the writer before copying the database
 
 Local tests cover fragmented native function arguments, streamed text, provider errors without secret leakage, public-host chat routing, readiness and conversation persistence after app restart. The existing commerce and official MCP SDK tests run alongside them.
 
-No live provider call or container build has been verified in this environment. A model API key and Docker runtime are unavailable. Hosting and a public repository have not been created. Historical agent eval scores used the earlier local model connection and must be rerun against the selected API model before submission.
+No live provider call or container build has been verified in this environment. A model API key and Docker runtime are unavailable. The dedicated public repository has been created. Hosting is pending the Render connection. Historical agent eval scores used the earlier local model connection and must be rerun against the selected API model before submission.
 
 Official references used for configuration:
 - https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create

@@ -10,7 +10,7 @@ Genie now uses a server-side streaming OpenAI-compatible API and native function
 
 The default model is gpt-4.1-mini. No live API result is claimed until a real model key is configured. Historical eval scores below came from the previous connection. Optional per-million-token rates report estimated USD cost.
 
-Dockerfile and render.yaml prepare a single persistent-disk service. See [DEPLOYMENT.md](DEPLOYMENT.md) for launch steps, readiness checks, costs requiring host review and external MCP verification. Public hosting and repository publication remain pending.
+Dockerfile and render.yaml prepare a single persistent-disk service. See [DEPLOYMENT.md](DEPLOYMENT.md) for launch steps, readiness checks, costs requiring host review and external MCP verification. The public repository is published. Render hosting and external verification remain pending.
 
 ## Run locally (PowerShell, Python 3.12+)
 
@@ -282,8 +282,7 @@ Set `TWIGGY_ALLOWED_HOSTS` to exact deployed hostnames (no ports) and configure 
 checks remain enabled. Do not deploy this SQLite setup to an ephemeral filesystem or
 multiple independent replicas; migrate the repository layer to PostgreSQL first.
 
-No GitHub repository has been created or published by this setup. Create the required
-new public repository before submission; do not accidentally publish an ancestor repository.
+The dedicated public repository is [zmehm/twiggy-genie](https://github.com/zmehm/twiggy-genie). It was created for this submission. Render deployment and external endpoint verification are pending.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for implementation details.
 
