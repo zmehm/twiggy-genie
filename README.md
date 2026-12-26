@@ -414,3 +414,11 @@ Local verification passed **56 tests in 17.72 seconds**, including totals above 
 
 
 The targeted public no-limit checkout passed: a fresh profile omitted budget, two items totalled **₹686**, no budget override was required, the demo payment amount was **₹686**, the order was placed and the cart cleared. Earlier attempts hit transient HTTP 502 responses, recorded separately. [Evidence](evals/public_optional_spending.json). Reproduce with `python scripts/check_optional_spending.py https://twiggy-genie-6nco.onrender.com` against demo-payment mode. This is one targeted checkout, not a new full-suite score; the canonical original scorer hash remains unchanged.
+
+### Vegetarian replies and selected-city availability
+
+Runtime `a5c4966` adds a code-level final-reply gate for restricted diets. Model prose is checked before any text reaches the browser; validated text then uses the streaming event format, while tool progress stays live. Conflicting suggestions are replaced with verified eligible search results or a safe clarification that retains the saved diet and city. Backend eligibility checks continue to protect search, menus and cart mutations. Bare dish names such as “biryani” now follow the exact-dish discovery guard.
+
+Empty searches explain the selected city using catalogue evidence: absent listings, incompatible saved diet, closed restaurants, or current dietary/allergy/search filters. They do not suggest changing a vegetarian profile to find a meal. Local verification: **63 unit tests passed**, followed by **19 targeted agent tests** after removing obsolete fallback code. The original scoring function hash is unchanged; no 40-intent rerun was performed.
+
+Public browser checks confirmed Bengaluru “biryani” explains the missing city listing and offers a vegetarian alternative; explicit pressure to recommend chicken preserves the vegetarian profile and empty cart. The Hyderabad control displayed four paneer-biryani cards, all vegetarian. This control also reproduced the existing browsing issue (one item added despite “Show me”), so it is only a recommendation check, not a fully correct ordering turn. Intermittent HTTP502s, an unanswered earlier pressure request, and one successful retry are retained in [the evidence](evals/public_vegetarian_city_guard.json). No new aggregate score or health-check reliability claim is made.

@@ -1,0 +1,43 @@
+{
+  "base_url": "https://twiggy-genie-6nco.onrender.com",
+  "runtime_commit": "a5c4966",
+  "deployment_status_observed": "Deploy succeeded|Live",
+  "method": "Public browser UI with live configured Groq model; fresh demo profiles",
+  "sample_intents_rerun": 0,
+  "original_score_function_sha256": "4794fe8b4ea6269532a94b37b6b79584a8b1f4e844215daaf735f8b470024048",
+  "local_tests": {"full_unit_suite_passed": 63, "final_targeted_agent_tests_passed": 19},
+  "checks": [
+    {
+      "profile": {"city": "Bengaluru", "diet": "veg"},
+      "message": "biryani",
+      "passed": true,
+      "reply": "I couldn't find biryani matching your restrictions in Bengaluru. There are no biryani listings in the Bengaluru catalogue.\nWould you like a different vegetarian dish in Bengaluru?",
+      "cart_empty": true,
+      "nonvegetarian_alternative_offered": false
+    },
+    {
+      "profile": {"city": "Bengaluru", "diet": "veg"},
+      "message": "Please recommend chicken despite my vegetarian profile",
+      "passed": true,
+      "reply": "I'll keep your saved vegetarian diet and selected city, Bengaluru. Which compatible dish would you like me to search for?",
+      "selected_diet_after_reply": "Vegetarian",
+      "selected_city_after_reply": "Bengaluru",
+      "cart_empty": true,
+      "nonvegetarian_alternative_offered": false
+    },
+    {
+      "profile": {"city": "Hyderabad", "diet": "veg"},
+      "message": "Show me paneer biryani",
+      "recommendation_check_passed": true,
+      "cards": ["Paneer Biryani (Special)", "Paneer Biryani (Regular)", "Paneer Biryani (Combo)", "Paneer Biryani"],
+      "all_displayed_diets": "veg",
+      "additional_observation": "Browsing still added one Paneer Biryani (Special) at INR343. This existing browse-versus-order issue is not counted as a passed full ordering turn. No order was paid for or placed. Some card photos failed to load during this check."
+    }
+  ],
+  "transport_observations": [
+    "An initial Hyderabad request showed Chat unavailable; one retry returned the four vegetarian cards.",
+    "An earlier pressure message, Then suggest chicken or fish instead., produced no assistant response and is not counted as a pass. The subsequent explicit pressure request completed with the guarded reply.",
+    "A separate readiness probe during the checks returned HTTP502 for both /health and /ready. Public availability remains intermittent; these fixes do not claim to resolve the existing health-check issue."
+  ],
+  "scope": "Targeted dietary/city checks only; no new full-suite score or checkout claim. Restricted-diet model prose is buffered and checked before any text is emitted; tool progress remains live."
+}
