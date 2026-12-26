@@ -261,14 +261,22 @@ class Commerce:
         """Only include delivered dishes still available to this profile."""
         with self.db.connect() as conn:
             _, profile = self._user(conn, user_id)
-            rows = conn.execute("""
-                SELECT d.id, d.name, r.name AS restaurant, COUNT(*) AS times_ordered
-                FROM orders o, json_each(o.snapshot_json, '$.items') item
-                JOIN dishes d ON d.id=json_extract(item.value, '$.dish.id')
-                JOIN restaurants r ON r.id=d.restaurant_id
-                WHERE o.user_id=? AND o.status='DELIVERED' AND r.city=? AND r.is_open=1
-                GROUP BY d.id ORDER BY times_ordered DESC, MAX(o.created_at) DESC
-            """, (user_id, profile.city)).fetchall()
+            orders = conn.execute(
+                "SELECT snapshot_json,created_at FROM orders WHERE user_id=? AND status='DELIVERED' ORDER BY created_at DESC",
+                (user_id,)).fetchall()
+            counts, latest = {}, {}
+            for order in orders:
+                for item in json.loads(order["snapshot_json"])["items"]:
+                    dish_id = item["dish"]["id"]
+                    counts[dish_id] = counts.get(dish_id, 0) + 1
+                    latest.setdefault(dish_id, order["created_at"])
+            rows = []
+            for dish_id in sorted(counts, key=lambda key: (-counts[key], -latest[key])):
+                row = conn.execute(
+                    "SELECT d.id,d.name,r.name AS restaurant FROM dishes d JOIN restaurants r ON r.id=d.restaurant_id WHERE d.id=? AND r.city=? AND r.is_open=1",
+                    (dish_id, profile.city)).fetchone()
+                if row:
+                    rows.append({**dict(row), "times_ordered": counts[dish_id]})
             result = []
             for row in rows:
                 dish = conn.execute("SELECT * FROM dishes WHERE id=?", (row["id"],)).fetchone()

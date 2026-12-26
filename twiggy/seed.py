@@ -16,19 +16,20 @@ def seed(db: Database, directory: Path = DATASET) -> dict:
     assert all(d["restaurant_id"] in ids for d in dishes)
     assert all(r["city"] in CITIES for r in restaurants)
     with db.connect(write=True) as conn:
-        for r in restaurants:
-            values = tuple(r[k] for k in ("id", "name", "city", "cuisine", "description", "lat", "lng", "rating", "open_hours", "is_open", "price_band"))
-            conn.execute("""INSERT INTO restaurants VALUES(?,?,?,?,?,?,?,?,?,?,?)
-              ON CONFLICT(id) DO UPDATE SET name=excluded.name, city=excluded.city,
-              cuisine=excluded.cuisine,description=excluded.description,lat=excluded.lat,lng=excluded.lng,
-              rating=excluded.rating,open_hours=excluded.open_hours,is_open=excluded.is_open,price_band=excluded.price_band""", values)
-        for d in dishes:
-            conn.execute("""INSERT INTO dishes VALUES(?,?,?,?,?,?,?,?,?,?)
-              ON CONFLICT(id) DO UPDATE SET restaurant_id=excluded.restaurant_id,name=excluded.name,
-              veg_type=excluded.veg_type,jain_friendly=excluded.jain_friendly,spice_level=excluded.spice_level,
-              allergens_json=excluded.allergens_json,price_paise=excluded.price_paise,
-              prep_minutes=excluded.prep_minutes,rating=excluded.rating""",
-              (d["id"],d["restaurant_id"],d["name"],d["veg_type"],d["jain_friendly"],d["spice_level"],json.dumps(d["allergens"]),round(d["price"]*100),d["prep_minutes"],d["rating"]))
+        with db.bulk(conn):
+            for r in restaurants:
+                values = tuple(int(r[k]) if k == "is_open" else r[k] for k in ("id", "name", "city", "cuisine", "description", "lat", "lng", "rating", "open_hours", "is_open", "price_band"))
+                conn.execute("""INSERT INTO restaurants VALUES(?,?,?,?,?,?,?,?,?,?,?)
+                  ON CONFLICT(id) DO UPDATE SET name=excluded.name, city=excluded.city,
+                  cuisine=excluded.cuisine,description=excluded.description,lat=excluded.lat,lng=excluded.lng,
+                  rating=excluded.rating,open_hours=excluded.open_hours,is_open=excluded.is_open,price_band=excluded.price_band""", values)
+            for d in dishes:
+                conn.execute("""INSERT INTO dishes VALUES(?,?,?,?,?,?,?,?,?,?)
+                  ON CONFLICT(id) DO UPDATE SET restaurant_id=excluded.restaurant_id,name=excluded.name,
+                  veg_type=excluded.veg_type,jain_friendly=excluded.jain_friendly,spice_level=excluded.spice_level,
+                  allergens_json=excluded.allergens_json,price_paise=excluded.price_paise,
+                  prep_minutes=excluded.prep_minutes,rating=excluded.rating""",
+                  (d["id"],d["restaurant_id"],d["name"],d["veg_type"],int(d["jain_friendly"]),d["spice_level"],json.dumps(d["allergens"]),round(d["price"]*100),d["prep_minutes"],d["rating"]))
     return {"restaurants": len(restaurants), "dishes": len(dishes)}
 
 

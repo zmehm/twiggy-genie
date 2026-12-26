@@ -319,3 +319,11 @@ Reproduce only these cases with `python -X utf8 scripts/eval_groq.py new_targete
 Genie normalizes Unicode word-space characters in streamed assistant text and stored assistant replies to ordinary spaces. Newlines and tool arguments are preserved. The original scoring criteria are unchanged.
 
 After restart, only intent 6 was run against Groq. It passed with zero recorded constraint violations, two tool calls and 41.327 seconds latency. The targeted regression also covers narrow non-breaking and non-breaking spaces split across model deltas. See [the intent 6 trace](evals/groq_intent6_spacing.jsonl). Historical full-suite scores remain unchanged.
+
+## Free-tier PostgreSQL deployment preparation
+
+The current Blueprint selects Render Free with no attached disk. Set DATABASE_URL to a Neon PostgreSQL TLS connection string and LLM_API_KEY to the Groq key. Cloud startup requires PostgreSQL and cannot silently fall back to local SQLite.
+
+The database adapter supports PostgreSQL and retains SQLite for local development. scripts/migrate_postgres.py copies the existing SQLite database into an empty Neon database without overwriting target records. See [DEPLOYMENT.md](DEPLOYMENT.md) for ordering and transaction details.
+
+42 existing local tests passed after this change. Actual Neon migration and public deployment are pending account access and have not yet been verified. Historical persistent-disk instructions and evaluation numbers describe earlier versions.

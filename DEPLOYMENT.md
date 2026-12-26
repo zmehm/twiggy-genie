@@ -1,6 +1,6 @@
 # Public deployment
 
-The Dockerfile and Render Blueprint run one long-lived service with SQLite on a persistent disk. This also hosts the simulator, /mcp, chat and status SSE. Keep a single instance and a single Uvicorn worker.
+The Dockerfile and Render Blueprint run one free Render service backed by Neon PostgreSQL. The service hosts the simulator, /mcp, chat and status SSE. Keep a single instance and a single Uvicorn worker. SQLite remains available for local tests.
 
 ## Configure the model
 
@@ -13,8 +13,8 @@ Credentials remain in the backend environment. The browser receives text, commer
 ## Render deployment
 
 1. The dedicated public repository is https://github.com/zmehm/twiggy-genie.
-2. Create a Render Blueprint from render.yaml. The configuration requests a paid service and 1 GB persistent disk. Review the platform's quoted price before activating it.
-3. Supply LLM_API_KEY in the Render dashboard.
+2. Create a Render Blueprint from render.yaml. The configuration selects a free web service with no attached disk. Create a Neon Free project first and supply its TLS PostgreSQL connection string as DATABASE_URL.
+3. Supply the Groq LLM_API_KEY and Neon DATABASE_URL in the Render dashboard. Neither value belongs in Git.
 4. Render's external origin is added to the host and MCP-origin allowlists automatically. For another host set TWIGGY_PUBLIC_URL to its canonical HTTPS origin.
 5. Verify /ready returns 200. It returns 503 if the catalogue is incomplete or the key is absent. It checks configuration, not provider billing or model access.
 6. Fetch a fresh token with POST /api/eval/token. Connect Inspector to https://YOUR-HOST/mcp with that bearer token.
@@ -22,19 +22,31 @@ Credentials remain in the backend environment. The browser receives text, commer
 
 The challenge token endpoint stays enabled for evaluators. Its accounts are real isolated test accounts. Disable TWIGGY_EVAL_ENABLED outside the evaluation environment when public test-account creation is unnecessary.
 
-Render attaches a persistent disk at /data. The entrypoint creates schema and imports an empty catalogue. Restarting an existing database preserves users, carts, orders, previews and conversation history. To update an existing catalogue run python -m twiggy.seed deliberately.
+## Copy existing SQLite data to Neon
+
+Set DATABASE_URL privately to the Neon TLS connection string. Use an empty database. Before starting the cloud app, run:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/migrate_postgres.py --source data/twiggy.sqlite3
+```
+
+The source is opened read-only in a snapshot transaction. The target must contain no records in any application table. All rows are copied in one PostgreSQL transaction, table counts are checked and the event identity sequence is advanced. User profiles, tokens, carts, previews, orders and conversation history are included. Run before cloud startup so automatic seeding does not populate the destination first. A failed copy rolls back. It never overwrites existing target records.
+
+The app creates PostgreSQL schema when DATABASE_URL is set and seeds only a completely empty catalogue on startup. TWIGGY_REQUIRE_POSTGRES=true prevents accidentally falling back to ephemeral SQLite on the free web service.
+
+PostgreSQL write operations use a transaction-scoped advisory lock to retain the existing serialized validation and mutation behavior, including confirmation consumption and cancellation. This intentionally prioritizes correctness for a single-instance challenge deployment. It is a throughput limitation.
 
 ## Generic Docker host
 
 Build with docker build -t twiggy-genie .
 
-Run with a persistent volume, server-side environment file and the canonical origin:
+Run with DATABASE_URL and the model settings in the server-side environment file, and the canonical origin:
 
-docker run --env-file .env -e TWIGGY_PUBLIC_URL=https://twiggy.example.com -p 8000:8000 -v twiggy-data:/data twiggy-genie
+docker run --env-file .env -e TWIGGY_PUBLIC_URL=https://twiggy.example.com -p 8000:8000 twiggy-genie
 
 Supply HTTPS through the hosting platform or a reverse proxy. Disable proxy response buffering for /api/chat, /mcp and /api/orders/*/events, and allow long-lived responses for at least three minutes. Forward the public Host header. Configure TWIGGY_ALLOWED_ORIGINS only for explicitly supported separate browser origins.
 
-Use database-native SQLite backup or stop the writer before copying the database and WAL files. Keep backups outside the running volume. Migrate to PostgreSQL before adding replicas.
+Free hosting may sleep and incur cold starts. The simulator catches up from persisted order timestamps when it resumes. Do not claim continuous background processing while the service sleeps. Use Neon backups or PostgreSQL-native backup procedures for cloud data.
 
 ## Verification status
 
@@ -45,3 +57,7 @@ No live provider call or container build has been verified in this environment. 
 Official references used for configuration:
 - https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
 - https://render.com/docs/blueprint-spec
+
+## Current migration status
+
+PostgreSQL support and the guarded copy script are implemented. All 42 existing local tests passed on SQLite. Neon login, actual PostgreSQL execution, migration, free-tier deployment and public checks remain pending. No full intent rerun was performed.

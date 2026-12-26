@@ -5,6 +5,8 @@ from .db import Database
 from .seed import seed
 
 def main():
+    if os.getenv("TWIGGY_REQUIRE_POSTGRES") == "true" and not os.getenv("DATABASE_URL", "").startswith(("postgresql://", "postgres://")):
+        raise RuntimeError("DATABASE_URL must be configured for this deployment")
     db = Database()
     with db.connect() as conn:
         count = conn.execute("SELECT COUNT(*) FROM dishes").fetchone()[0]

@@ -7,6 +7,7 @@ import time
 from uuid import uuid4
 
 from .db import Database
+import psycopg
 from .errors import CommerceError
 from .models import Profile
 
@@ -38,7 +39,7 @@ class Auth:
                 conn.execute("INSERT INTO users(id,email,password_hash,profile_json,created_at) VALUES(?,?,?,?,?)", (user_id,email.strip().lower() if email else None,password_hash(password) if password else None,profile.model_dump_json(),time.time()))
                 conn.execute("INSERT INTO carts(user_id) VALUES(?)", (user_id,))
                 token = self._issue(conn, user_id)
-        except sqlite3.IntegrityError:
+        except (sqlite3.IntegrityError, psycopg.IntegrityError):
             raise CommerceError("EMAIL_UNAVAILABLE", "This email cannot be registered", 409)
         return {"token": token}
 
