@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Food photos & credits · Twiggy</title>
+<style>*{box-sizing:border-box}body{font:15px/1.6 system-ui;background:#f7f6f0;color:#293127;margin:0;padding:28px}main{max-width:1100px;margin:auto}a{color:#b74d28}h1{font-size:32px;letter-spacing:-1px;margin:20px 0 5px}.intro{max-width:760px;color:#72806c}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:26px}figure{background:white;border:1px solid #e4e6d9;border-radius:16px;overflow:hidden;margin:0}img{width:100%;height:210px;object-fit:cover;display:block;background:#ebece4}figcaption{padding:16px}h2{font-size:16px;margin:0 0 8px}.credit{color:#7b8274;font-size:11px;overflow-wrap:anywhere}.credit a{margin-right:12px}#status{font-size:12px;color:#788570}@media(max-width:760px){body{padding:18px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}img{height:170px}}@media(max-width:420px){.grid{grid-template-columns:1fr}img{height:230px}}</style></head>
+<body><main><a href="/">← Back to Genie</a><h1>Food photos & credits</h1><p class="intro">Recipe-specific illustrative photographs. These show the named food, rather than a restaurant's actual product or portion. Portion variants of the same recipe share a photograph. Photos do not establish ingredient or allergy safety; catalogue labels and the checkout checks apply.</p><p class="intro">The photographs retain their individual source licences. Display crops and resized thumbnails are used; no food has been composited or retouched. Attribution and licence links accompany every photo.</p><p id="status" role="status">Loading photographs…</p><div id="gallery" class="grid"></div></main>
+<script>
+const node=(parent,tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;parent.append(e);return e};
+fetch('/food-photos.json').then(r=>{if(!r.ok)throw Error('Photo collection unavailable');return r.json()}).then(photos=>{
+ const gallery=document.getElementById('gallery');let loaded=0,failed=0;
+ const update=()=>document.getElementById('status').textContent=Object.keys(photos).length+' recipe photographs · '+loaded+' loaded'+(failed?' · '+failed+' unavailable':'');
+ for(const [recipe,photo] of Object.entries(photos).sort(([a],[b])=>a.localeCompare(b))){
+  const figure=node(gallery,'figure');figure.dataset.recipe=recipe;
+  const image=node(figure,'img');image.alt=photo.label+' · illustrative photo';image.src=photo.src;image.decoding='async';
+  image.onload=()=>{loaded++;update()};image.onerror=()=>{failed++;update()};
+  const caption=node(figure,'figcaption');node(caption,'h2',photo.label);
+  const credit=node(caption,'div',photo.author+' · '+photo.license);credit.className='credit';
+  const source=node(credit,'a','Original source');source.href=photo.source;source.target='_blank';source.rel='noopener noreferrer';
+  if(photo.license_url){const license=node(credit,'a','Licence');license.href=photo.license_url;license.target='_blank';license.rel='noopener noreferrer'}
+ }update();
+}).catch(error=>document.getElementById('status').textContent=error.message);
+</script></body></html>

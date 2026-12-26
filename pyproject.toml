@@ -16,7 +16,7 @@ dev = ["pytest>=8,<10", "httpx>=0.28,<1"]
 include = ["twiggy*"]
 
 [tool.setuptools.package-data]
-twiggy = ["schema.sql", "genie.html", "schema_postgres.sql", "payment.html"]
+twiggy = ["schema.sql", "genie.html", "schema_postgres.sql", "payment.html", "food_photos.json", "food_photos.html", "static/food/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

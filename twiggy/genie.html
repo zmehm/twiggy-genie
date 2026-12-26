@@ -433,36 +433,13 @@ function notify(text){
  clearTimeout(toastTimer)
  toastTimer=setTimeout(()=>el('toast').textContent='',3000)
 }
-const pexels=(id,label,url)=>({src:'https://images.pexels.com/photos/'+id+'/pexels-photo-'+id+'.jpeg?auto=compress&cs=tinysrgb&w=700',label,url})
-const photos={
- dosa:pexels(5560763,'Dosa and chutneys','https://www.pexels.com/photo/a-pair-of-tosei-on-a-wooden-tray-with-banana-leaf-5560763/'),
- masalaDosa:pexels(12392915,'Masala dosa','https://www.pexels.com/photo/close-up-of-food-12392915/'),
- mysoreDosa:{src:'https://upload.wikimedia.org/wikipedia/commons/e/e3/Mysore_masala_dosa_%282912728481%29.jpg',label:'Mysore masala dosa · Mike Linksvayer · CC0',url:'https://commons.wikimedia.org/wiki/File:Mysore_masala_dosa_(2912728481).jpg'},
- idli:pexels(4331490,'Idli with chutneys','https://www.pexels.com/photo/tasty-indian-dishes-with-spices-and-herbs-4331490/'),
- biryani:pexels(7353393,'Biryani and accompaniments','https://www.pexels.com/photo/biryani-with-rice-7353393/'),
- paneer:pexels(12737799,'Paneer curry','https://www.pexels.com/photo/close-up-of-a-creamy-indian-dish-in-a-bowl-12737799/'),
- noodles:pexels(4223919,'Noodles','https://www.pexels.com/photo/two-bowls-with-noodles-4223919/'),
- jamun:pexels(11887844,'Gulab jamun','https://www.pexels.com/photo/close-up-photo-of-gulab-jamun-11887844/'),
- brownie:pexels(13215205,'Chocolate brownie','https://www.pexels.com/photo/chocolate-brownie-13215205/'),
- salad:pexels(406152,'Fresh salad','https://www.pexels.com/photo/bowl-of-vegetable-salad-406152/')
-}
+let photos={}
 function photoCategory(name=''){
- const text=name.toLowerCase().replace(/\s*\([^)]*\)/g,'').trim()
- if(/mysore.*dosa/.test(text))return 'mysoreDosa'
- if(/masala dosa/.test(text))return 'masalaDosa'
- if(/^(plain )?dosa$/.test(text))return 'dosa'
- if(/idli/.test(text))return 'idli'
- if(/^hyderabadi chicken biryani$/.test(text))return 'biryani'
- if(/^paneer butter masala$/.test(text))return 'paneer'
- if(/hakka noodles/.test(text))return 'noodles'
- if(/gulab jamun/.test(text))return 'jamun'
- if(/chocolate brownie/.test(text))return 'brownie'
- if(/^fresh salad$/.test(text))return 'salad'
- return null
+ return name.toLowerCase().replace(/\s*\([^)]*\)/g,'').trim()
 }
 function foodPhoto(parent,name,cuisine,cls){
  const photo=photos[photoCategory(name)]
- if(!photo)return node(parent,'div','Photo coming soon','photo-fallback '+cls)
+ if(!photo)return node(parent,'div','Photo unavailable','photo-fallback '+cls)
  const image=node(parent,'img','',cls)
  image.alt=photo.label+' · illustrative photo'
  image.src=photo.src
@@ -492,9 +469,12 @@ function recommendations(restaurants,constraints){
 const credits=node(document.querySelector('aside'),'details','','photo-credits')
 node(credits,'summary','About food photos')
 node(credits,'p','Illustrative stock photography. Actual dishes and portions may vary.')
-for(const {label,url} of Object.values(photos)){
- const link=node(credits,'a',label)
- link.href=url;link.target='_blank';link.rel='noopener noreferrer'
-}
-run(start)
+const photoCreditsLink=node(credits,'a','View all photos, sources & licences')
+photoCreditsLink.href='/food-photos';photoCreditsLink.target='_blank';photoCreditsLink.rel='noopener noreferrer'
+run(async()=>{
+ const response=await fetch('/food-photos.json')
+ if(!response.ok)throw Error('Food photos could not load. Refresh to try again.')
+ photos=await response.json()
+ await start()
+})
 </script>

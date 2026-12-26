@@ -221,6 +221,22 @@ def create_app(db_path: str | None = None, simulator: bool = True) -> FastAPI:
         from fastapi.responses import FileResponse
         return FileResponse(Path(__file__).with_name("genie.html"))
 
+    @app.get("/food-photos.json", include_in_schema=False)
+    def food_photos():
+        from pathlib import Path
+        from fastapi.responses import FileResponse
+        return FileResponse(Path(__file__).with_name("food_photos.json"), media_type="application/json")
+
+    @app.get("/food-photos", include_in_schema=False)
+    def food_photo_credits():
+        from pathlib import Path
+        from fastapi.responses import FileResponse
+        return FileResponse(Path(__file__).with_name("food_photos.html"))
+
+    import pathlib
+    from fastapi.staticfiles import StaticFiles
+    app.mount("/assets", StaticFiles(directory=pathlib.Path(__file__).with_name("static")), name="assets")
+
     # FastAPI routes take precedence; the SDK's own /mcp remains exactly /mcp.
     from .agent import install
     install(app)
