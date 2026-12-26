@@ -1,0 +1,9 @@
+{
+  "base_url": "https://twiggy-genie-6nco.onrender.com",
+  "revision": "acb8d20",
+  "passed": true,
+  "scenario": "Browser-style MCP checkout followed by Where is my order? with no placement in model history",
+  "status_returned": "ACCEPTED",
+  "reply": "Order xFouS is accepted.",
+  "sample_intents_rerun": 0
+}
