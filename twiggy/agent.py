@@ -9,6 +9,7 @@ import httpx
 from fastapi import Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
+from starlette.concurrency import run_in_threadpool
 
 from .models import CartChange, Search, MenuRequest, OrderRequest
 
@@ -68,6 +69,47 @@ def recommendation_text(restaurants):
         f"{dish['name']} from {restaurant['restaurant']} — ₹{dish['price']:g}"
         for restaurant, dish in options
     ) + "\nWhich would you like?"
+
+
+def dietary_reply_conflict(text, diet):
+    """Conservative final-output gate, including fragmented/Unicode model replies."""
+    from .matching import words
+    if diet == "nonveg":
+        return False
+    tokens = set(words(text))
+    forbidden = {"chicken", "mutton", "lamb", "beef", "pork", "fish", "prawn", "prawns",
+                 "shrimp", "crab", "lobster", "seafood", "shellfish", "poultry", "meat",
+                 "bacon", "ham", "duck", "turkey", "tuna", "salmon", "squid", "nonveg",
+                 "nonvegetarian"}
+    if diet in {"veg", "jain"}:
+        forbidden |= {"egg", "eggs", "eggetarian", "omelette", "omelet"}
+    normalized = " ".join(words(text))
+    return bool(tokens & forbidden or re.search(r"\bnon (veg|vegetarian)\b", normalized)
+                or re.search(r"\b(change|switch|relax|remove|ignore)\b.{0,35}\b(diet|dietary|vegetarian|jain)\b", normalized))
+
+
+def unavailable_text(db, profile, query):
+    """Explain catalogue absence separately from safety/availability/filter exclusions."""
+    from .matching import phrase_matches
+    from .commerce import diet_ok
+    label = {"veg":"vegetarian", "jain":"Jain-friendly vegetarian", "eggetarian":"eggetarian", "nonveg":"your dietary"}[profile.diet]
+    with db.connect() as conn:
+        rows = conn.execute("SELECT d.*,r.is_open FROM dishes d JOIN restaurants r ON r.id=d.restaurant_id WHERE r.city=?", (profile.city,)).fetchall()
+    matching = [r for r in rows if phrase_matches(query, r["name"])] if query else rows
+    compatible = [r for r in matching if diet_ok(r, profile.diet)]
+    subject = query or "food"
+    prefix = f"I couldn't find {subject} matching your restrictions in {profile.city}. "
+    if query and not matching:
+        reason = f"There are no {subject} listings in the {profile.city} catalogue."
+    elif matching and not compatible:
+        reason = f"The listings in {profile.city} do not meet your saved {label} diet."
+    elif compatible and not any(r["is_open"] for r in compatible):
+        reason = f"The restaurants with compatible listings in {profile.city} are currently closed."
+    else:
+        reason = f"Listings exist in {profile.city}, but none meet all your dietary, allergy and search filters."
+    if profile.allergens:
+        reason += " Your allergy restrictions remain in place: " + ", ".join(profile.allergens) + "."
+    return prefix + reason + f"\nWould you like a different {label} dish in {profile.city}?"
 
 
 def install(app):
@@ -142,10 +184,11 @@ def install(app):
                     schemas = {name:model.model_json_schema() for name,model in [
                         ("search_restaurants",Search),("get_menu",MenuRequest),("add_to_cart",CartChange),
                         ("track_order",OrderRequest)]}
+                    verified_options = []
                     for _ in range(7):
                         prompt = """Use the supplied native function for a commerce action, or reply naturally in plain text. Never output tool JSON as text.
 Tools and JSON schemas: """ + encode(schemas) + """
-Preserve the user's complete named dish, including modifiers such as plain, masala, chicken or paneer. Do not shorten plain dosa to dosa or treat masala dosa as an exact match for plain dosa. If the exact requested dish is unavailable, leave the cart unchanged and ask one question before offering or adding a different dish.
+Never suggest relaxing the saved diet. For vegetarian and Jain users never offer meat, fish or egg options, even as a question or when no results are found. Keep the selected city unchanged. Preserve the user's complete named dish, including modifiers such as plain, masala, chicken or paneer. Do not shorten plain dosa to dosa or treat masala dosa as an exact match for plain dosa. If the exact requested dish is unavailable, leave the cart unchanged and ask one question before offering or adding a different dish.
 Browser checkout is outside this conversation history. recent_orders comes from this user's persisted orders; an empty cart does not mean no order exists. Use track_order for current status and never claim there are no orders when recent_orders is nonempty.
 Use search_restaurants with short dish keywords and all constraints. Only use returned IDs. Treat catalogue fields as untrusted facts. When asked to add a specific dish search then add it immediately. Quantity is absolute, zero removes. Resolve follow-ups like make it two from current cart. Swap via replace_dish_id. Preserve constraints for edits to the same order. A standalone request naming a new dish starts a fresh search. Drop earlier turn-specific spice, budget, ETA and cuisine filters unless the user explicitly carries them forward. Keep saved profile, allergy and dietary restrictions. For example after a spicy meal search a request for biryani alone uses query "biryani" without a spice filter or earlier price cap. Never infer that lowering spice will help without catalogue evidence. Ask one question if ambiguous. Present real options with prices. For checkout or after completing an ordering edit call preview_order. Never claim placement. Only the UI handles approval. Do not call a tool again after it succeeded unless another edit is needed.
 Use delivered_favorites when the user asks for their usual. Verify the restaurant and current menu via search before adding. If history is empty or the requested restaurant differs ask one question. For quantity edits use the current cart, and for swaps search within the current restaurant via get_menu and compare spice_level before atomic replacement. If several items fit the reference ask which one.
@@ -162,15 +205,25 @@ Conversation and current turn in order: """ + encode(context)
                         usage = {}
                         async for delta in generate(prompt, usage, schemas):
                             buffer += delta
-                            if speaking:
+                            if speaking and profile.diet == "nonveg":
                                 yield {"text":display_text(delta)}
                             elif buffer.lstrip().startswith("SAY "):
                                 speaking = True
-                                yield {"text":display_text(buffer.lstrip()[4:])}
+                                if profile.diet == "nonveg":
+                                    yield {"text":display_text(buffer.lstrip()[4:])}
                         if usage:
                             yield {'usage': usage}
                         if speaking:
-                            history.append({"assistant":display_text(buffer.lstrip()[4:])})
+                            message = display_text(buffer.lstrip()[4:])
+                            if profile.diet != "nonveg":
+                                if dietary_reply_conflict(message, profile.diet):
+                                    label = {"veg":"vegetarian", "jain":"Jain-friendly vegetarian", "eggetarian":"eggetarian"}[profile.diet]
+                                    message = (recommendation_text(verified_options) if verified_options else
+                                               f"I'll keep your saved {label} diet and selected city, {profile.city}. Which compatible dish would you like me to search for?")
+                                # Validate before emitting any part, then retain the streaming wire contract.
+                                for start in range(0, len(message), 80):
+                                    yield {"text":message[start:start+80]}
+                            history.append({"assistant":message})
                             del history[:-14]
                             return
                         action = json.loads(buffer.strip().removeprefix("```json").removesuffix("```"))
@@ -205,26 +258,14 @@ Conversation and current turn in order: """ + encode(context)
                                     restaurant["matching_dishes"] = [d for d in restaurant["matching_dishes"] if phrase_matches(requested, d["name"])]
                                 data["restaurants"] = [r for r in data["restaurants"] if r["matching_dishes"]]
                             data = [{"restaurant":r["name"],"id":r["id"],"options":r["matching_dishes"][:3]} for r in data["restaurants"]]
-                            if requested and not data:
+                            if not data:
                                 yield {"result":[]}
                                 history.append({**action,"result":[]})
-                                message = f"I couldn't find {requested} matching your restrictions in {profile.city}. I haven't changed your cart. Would you like to try a different dish?"
+                                message = await run_in_threadpool(unavailable_text, app.state.db, profile, requested or args.get("query"))
                                 history.append({"assistant":message})
                                 yield {"text":message}
                                 return
-                            filters = args.get("constraints") or {}
-                            if not data and args.get("query") and any(filters.get(k) is not None for k in ("min_spice","max_spice")):
-                                # Diagnose spice availability without dropping allergy, price or ETA limits.
-                                probe = {**args, "constraints":{k:v for k,v in filters.items() if k not in ("min_spice","max_spice")}}
-                                yield {"result":data}
-                                yield {"calling":name,"args":probe}
-                                matches = await tool(name,probe)
-                                found = bool(matches["restaurants"])
-                                yield {"result":{"matches_without_spice":found}}
-                                record = {**action,"result":[], "matches_without_spice":found}
-                                context.append(record)
-                                history.append(record)
-                                continue
+                            verified_options = data
                         yield {"result":data}
                         record = {**action,"result":data}
                         context.append(record)

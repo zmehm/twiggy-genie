@@ -19,8 +19,7 @@ def requested_dish(message, dish_names, restaurant_names):
     This is a conservative guard, not the ordering parser. The model still resolves
     quantities, constraints and edits. Restaurant references are excluded first.
     """
-    if not re.search(r"\b(order|get|give|show|find|want|like|have|craving)\b", message, re.I):
-        return None
+    direct = bool(re.search(r"\b(order|get|give|show|find|want|like|have|craving)\b", message, re.I))
     text = " ".join(words(message))
     for name in sorted(restaurant_names, key=len, reverse=True):
         text = re.sub(r"\b" + re.escape(" ".join(words(name))) + r"\b", " ", text)
@@ -35,4 +34,11 @@ def requested_dish(message, dish_names, restaurant_names):
     matches = [p for p in phrases if phrase_matches(p, text)]
     # Multiple distinct foods need the model's normal clarification, not a forced choice.
     longest = [p for p in matches if not any(p != q and phrase_matches(p, q) for q in matches)]
-    return longest[0] if len(longest) == 1 else None
+    if len(longest) != 1:
+        return None
+    candidate = longest[0]
+    # Bare food names are discovery requests too; don't reinterpret negatives or edits.
+    remainder = words(text)
+    for word in words(candidate):
+        remainder.remove(word)
+    return candidate if direct or set(remainder) <= {"please", "options", "any"} else None
