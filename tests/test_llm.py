@@ -164,6 +164,30 @@ def test_exact_dish_guard_blocks_direct_wrong_add(client, headers, app, monkeypa
     assert "does not match plain dosa" in response.text
     assert not client.get("/api/cart", headers=headers).json()["items"]
 
+
+def test_chat_tracking_reads_browser_checkout_without_model_history(client, headers, app, monkeypatch):
+    from twiggy import agent
+    from conftest import choose_dish
+    async def forbidden(*args):
+        raise AssertionError("Tracking must read persisted state, not guess through the model")
+        yield
+    monkeypatch.setattr(agent, "generate", forbidden)
+    dish = choose_dish(app)
+    assert client.post('/api/cart/items', headers=headers, json={'dish_id':dish['id']}).status_code == 200
+    preview = client.post('/api/orders/preview', headers=headers).json()
+    order = client.post('/api/orders', headers=headers, json={'confirmation_id':preview['confirmation_id'],'confirmed':True}).json()
+    # No chat turn recorded placement, and checkout has emptied the cart.
+    for message in ('track my order?', 'Where is my order?', 'order status please'):
+        response = client.post('/api/chat', headers=headers, json={'message':message})
+        events = [json.loads(line) for line in response.text.splitlines()]
+        result = next(e['result'] for e in events if 'result' in e)
+        assert result['order_id'] == order['order_id'] and result['status'] == 'PLACED'
+        assert not any('error' in e for e in events)
+    other = client.post('/api/eval/token', json={'city':'Bengaluru'}).json()['token']
+    response = client.post('/api/chat', headers={'Authorization':'Bearer '+other}, json={'message':'Where is my order?'})
+    assert 'no orders on this account' in response.text
+    assert order['order_id'] not in response.text
+
 def test_streamed_restaurant_name_uses_regular_spaces(client, monkeypatch):
     from twiggy import agent
     turns = []

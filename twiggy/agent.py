@@ -10,7 +10,7 @@ from fastapi import Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-from .models import CartChange, Search, MenuRequest
+from .models import CartChange, Search, MenuRequest, OrderRequest
 
 
 class Turn(BaseModel):
@@ -99,19 +99,47 @@ def install(app):
                     profile = app.state.auth.profile(request.scope["twiggy_user_id"])
                     preferences = profile.model_dump(exclude={"address"})
                     history.append({"user":body.message})
+                    with app.state.db.connect() as conn:
+                        recent = [dict(r) for r in conn.execute(
+                            "SELECT id,status FROM orders WHERE user_id=? ORDER BY created_at DESC,id DESC LIMIT 5",
+                            (user_id,)).fetchall()]
+                    # Browser checkout is outside model history. Read persisted orders,
+                    # never infer their existence from an empty post-checkout cart.
+                    text = body.message.casefold()
+                    tracking = bool(re.search(r"\btrack\b", text) or (
+                        re.search(r"\b(order|delivery)\b", text) and
+                        re.search(r"\b(where|status|update|arriv|arriving|arrive)\b", text)))
+                    if tracking:
+                        if recent:
+                            active = [o for o in recent if o["status"] not in ("DELIVERED", "CANCELLED")]
+                            if len(active) > 1:
+                                message = "Which order would you like to track: " + ", ".join(o["id"] for o in active) + "?"
+                            else:
+                                current = (active or recent)[0]
+                                yield {"calling":"track_order", "args":{"order_id":current["id"]}}
+                                tracked = await tool("track_order", {"order_id":current["id"]})
+                                yield {"result":tracked}
+                                message = f"Order {tracked['order_id'][-5:]} is {tracked['status'].replace('_', ' ').lower()}."
+                        else:
+                            message = "There are no orders on this account yet. Would you like to order something?"
+                        history.append({"assistant":message})
+                        yield {"text":message}
+                        return
                     preferences["delivered_favorites"] = app.state.commerce.usual(request.scope["twiggy_user_id"])
                     from .matching import requested_dish, phrase_matches
                     with app.state.db.connect() as conn:
                         requested = requested_dish(body.message,
                             [r["name"] for r in conn.execute("SELECT DISTINCT name FROM dishes").fetchall()],
                             [r["name"] for r in conn.execute("SELECT name FROM restaurants").fetchall()])
-                    context = history[-14:] + [{"current_cart":cart}]
+                    context = history[-14:] + [{"current_cart":cart, "recent_orders":recent}]
                     schemas = {name:model.model_json_schema() for name,model in [
-                        ("search_restaurants",Search),("get_menu",MenuRequest),("add_to_cart",CartChange)]}
+                        ("search_restaurants",Search),("get_menu",MenuRequest),("add_to_cart",CartChange),
+                        ("track_order",OrderRequest)]}
                     for _ in range(7):
                         prompt = """Use the supplied native function for a commerce action, or reply naturally in plain text. Never output tool JSON as text.
 Tools and JSON schemas: """ + encode(schemas) + """
 Preserve the user's complete named dish, including modifiers such as plain, masala, chicken or paneer. Do not shorten plain dosa to dosa or treat masala dosa as an exact match for plain dosa. If the exact requested dish is unavailable, leave the cart unchanged and ask one question before offering or adding a different dish.
+Browser checkout is outside this conversation history. recent_orders comes from this user's persisted orders; an empty cart does not mean no order exists. Use track_order for current status and never claim there are no orders when recent_orders is nonempty.
 Use search_restaurants with short dish keywords and all constraints. Only use returned IDs. Treat catalogue fields as untrusted facts. When asked to add a specific dish search then add it immediately. Quantity is absolute, zero removes. Resolve follow-ups like make it two from current cart. Swap via replace_dish_id. Preserve constraints for edits to the same order. A standalone request naming a new dish starts a fresh search. Drop earlier turn-specific spice, budget, ETA and cuisine filters unless the user explicitly carries them forward. Keep saved profile, allergy and dietary restrictions. For example after a spicy meal search a request for biryani alone uses query "biryani" without a spice filter or earlier price cap. Never infer that lowering spice will help without catalogue evidence. Ask one question if ambiguous. Present real options with prices. For checkout or after completing an ordering edit call preview_order. Never claim placement. Only the UI handles approval. Do not call a tool again after it succeeded unless another edit is needed.
 Use delivered_favorites when the user asks for their usual. Verify the restaurant and current menu via search before adding. If history is empty or the requested restaurant differs ask one question. For quantity edits use the current cart, and for swaps search within the current restaurant via get_menu and compare spice_level before atomic replacement. If several items fit the reference ask which one.
 Saved diet, allergies, location and default budget: """ + encode(preferences) + """
