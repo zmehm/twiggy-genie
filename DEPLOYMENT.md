@@ -52,7 +52,9 @@ Free hosting may sleep and incur cold starts. The simulator catches up from pers
 
 Local tests cover fragmented native function arguments, streamed text, provider errors without secret leakage, public-host chat routing, readiness and conversation persistence after app restart. The existing commerce and official MCP SDK tests run alongside them.
 
-No live provider call or container build has been verified in this environment. A model API key and Docker runtime are unavailable. The dedicated public repository has been created. Hosting is pending the Render connection. Historical agent eval scores used the earlier local model connection and must be rerun against the selected API model before submission.
+Render built and deployed commit 29c3238 with the Dockerfile on its Free instance. The public app is https://twiggy-genie-6nco.onrender.com and MCP is available at /mcp with per-user bearer authentication. A real Groq browser request completed. The official MCP SDK smoke test passed checkout, confirmation rejection/replay checks, tracking, cancellation and cross-user isolation; see evals/public_mcp_smoke.json. Historical full-suite and targeted Groq scores remain unchanged. No full 40-intent rerun was performed for deployment.
+
+The public browser flow subsequently placed a ₹286 Masala Dosa order after explicit preview confirmation. The live cart cleared and chat received all four simulator updates through DELIVERED. Broad restaurant-name search and exact dish substitution remain quality limitations documented in README.md.
 
 Official references used for configuration:
 - https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
@@ -60,4 +62,4 @@ Official references used for configuration:
 
 ## Current migration status
 
-PostgreSQL support and the guarded copy script are implemented. All 42 existing local tests passed on SQLite. Neon login, actual PostgreSQL execution, migration, free-tier deployment and public checks remain pending. No full intent rerun was performed.
+PostgreSQL schema, catalogue seeding and live read/write transactions have been exercised through the deployed service. All 42 existing local tests previously passed on SQLite. The user explicitly authorized deployment with a fresh Neon database after local DNS blocked the old-data copy. Local SQLite data remains intact; existing users and order history were not migrated. Do not run the guarded copy script against the now-populated cloud database.

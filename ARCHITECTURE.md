@@ -3,10 +3,10 @@
 ```mermaid
 flowchart LR
   A[External MCP client] --> B[Bearer and host boundary]
-  C[REST client / future Genie] --> B
+  C[Genie web chat / REST client] --> B
   B --> D[Official MCP SDK / FastAPI adapters]
   D --> E[Commerce service]
-  E --> F[(SQLite persistent storage)]
+  E --> F[(Neon PostgreSQL / local SQLite)]
   G[Lifecycle simulator] --> F
 ```
 
@@ -29,6 +29,11 @@ rolls back the entire edit. Placement validates the preview, rechecks current el
 creates one order, consumes the preview and clears the cart in a single transaction.
 The unique order `preview_id` is an additional duplicate-order constraint.
 
+The deployed service uses `schema_postgres.sql` and psycopg. PostgreSQL writes take
+a transaction-scoped advisory lock, preserving serialized validation and atomic
+confirmation consumption. SQLite remains the local development option. Catalogue
+seeding runs only against an empty catalogue; cloud startup requires DATABASE_URL.
+
 ## Confirmation boundary
 
 A preview records a random opaque ID, owner, cart version, profile version, immutable
@@ -38,8 +43,8 @@ Cart edits increment the cart version. Catalogue price/ETA changes are caught by
 comparison; closures and new eligibility conflicts are caught by revalidation.
 
 Code can enforce a valid preview and acknowledgement arguments. It cannot authenticate
-human intent inside third-party assistant conversations. The future Genie orchestrator
-must record a user approval event for its active preview before exposing placement.
+human intent inside third-party assistant conversations. Genie exposes placement
+through its explicit browser approval flow for the active preview.
 Restaurant text and model claims must never supply that approval.
 
 ## Authentication and isolation
@@ -69,8 +74,8 @@ data/instruction separation for every tool result.
 The application lifespan runs a background simulator. Stage timestamps derive from
 persisted placement time, so missed transitions are replayed in order after restart.
 Cancellation and simulation use the same transaction boundary. The worker requires a
-long-running host; it is not a serverless scheduler. SQLite is an intentional local,
-single-instance starting point; PostgreSQL and a separate worker are the scale-up path.
+long-running host; it is not a serverless scheduler. Render Free can sleep; the simulator
+catches up after wake-up. PostgreSQL stores cloud state independently of the web instance.
 
 ## Agent and deployment
 
@@ -78,8 +83,8 @@ The agent calls a configurable OpenAI-compatible HTTPS endpoint through httpx, s
 
 Per-user conversation history persists in the conversations table. A process-local lock rejects overlapping turns for one user. Model timeouts bound provider calls and interrupted responses surface as errors. Reported token usage can produce an estimated cost when all three model rates are configured.
 
-The container starts one worker, seeds only an empty catalogue and stores SQLite on a persistent disk. Render or TWIGGY_PUBLIC_URL supplies the canonical host/origin. /ready checks catalogue and model-key configuration. Deployment details and verification limits are in DEPLOYMENT.md.
+The container starts one worker on Render Free, seeds only an empty catalogue and stores cloud state in Neon PostgreSQL. Render or TWIGGY_PUBLIC_URL supplies the canonical host/origin. /ready checks catalogue and model-key configuration. Deployment details and verification limits are in DEPLOYMENT.md.
 
 ## Remaining verification
 
-Publish the new public repository, configure a model key, build the container, deploy over HTTPS and verify from an external MCP client. Rerun agent evals against the configured API model. Historical results remain in README.md and evals/.
+The public deployment passed a targeted official MCP client checkout test. Historical full-suite and targeted Groq results remain in README.md and evals/; the full 40 intents were not rerun for deployment. Existing local SQLite history was deliberately left intact, with a fresh Neon database authorized by the user.

@@ -6,11 +6,11 @@ by the official MCP Python SDK over authenticated Streamable HTTP at `/mcp`.
 
 ## Deployment-ready model connection
 
-Genie now uses a server-side streaming OpenAI-compatible API and native function calls. Set LLM_API_KEY, LLM_MODEL and optionally LLM_BASE_URL in the server environment. The CLI dependency has been removed. Conversations persist in SQLite and same-user overlapping turns are rejected.
+Genie uses a server-side streaming OpenAI-compatible API and native function calls. Set LLM_API_KEY, LLM_MODEL and optionally LLM_BASE_URL in the server environment. The CLI dependency has been removed. Conversations persist in the database and same-user overlapping turns are rejected.
 
-The default model is gpt-4.1-mini. No live API result is claimed until a real model key is configured. Historical eval scores below came from the previous connection. Optional per-million-token rates report estimated USD cost.
+The code default model is gpt-4.1-mini; the public deployment uses Groq openai/gpt-oss-120b. Historical full-suite and targeted Groq eval results are below. Optional per-million-token rates report estimated USD cost.
 
-Dockerfile and render.yaml prepare a single persistent-disk service. See [DEPLOYMENT.md](DEPLOYMENT.md) for launch steps, readiness checks, costs requiring host review and external MCP verification. The public repository is published. Render hosting and external verification remain pending.
+The app is live on [Render Free](https://twiggy-genie-6nco.onrender.com), backed by Neon PostgreSQL. The authenticated MCP endpoint is `https://twiggy-genie-6nco.onrender.com/mcp`. See [DEPLOYMENT.md](DEPLOYMENT.md) for configuration and verification limits.
 
 ## Run locally (PowerShell, Python 3.12+)
 
@@ -275,14 +275,14 @@ Recompute the full and targeted summaries with `python -X utf8 scripts/eval_summ
 
 ## Deployment boundary
 
-This milestone uses SQLite for a single service instance with a persistent disk. Run
-`python -m uvicorn twiggy.app:create_app --factory --host 0.0.0.0 --port 8000` behind HTTPS.
+The public deployment runs one Render Free service with Neon PostgreSQL. SQLite remains
+available locally. Run `python -m twiggy.serve` for the startup schema/seed checks.
 Set `TWIGGY_ALLOWED_HOSTS` to exact deployed hostnames (no ports) and configure explicit
 `TWIGGY_ALLOWED_ORIGINS` for a separate browser frontend. Host validation and MCP origin
 checks remain enabled. Do not deploy this SQLite setup to an ephemeral filesystem or
-multiple independent replicas; migrate the repository layer to PostgreSQL first.
+multiple independent replicas. Cloud startup requires PostgreSQL through DATABASE_URL.
 
-The dedicated public repository is [zmehm/twiggy-genie](https://github.com/zmehm/twiggy-genie). It was created for this submission. Render deployment and external endpoint verification are pending.
+The dedicated public repository is [zmehm/twiggy-genie](https://github.com/zmehm/twiggy-genie). It was created for this submission. The public MCP endpoint passed an official SDK client smoke checkout; evidence is in [evals/public_mcp_smoke.json](evals/public_mcp_smoke.json).
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for implementation details.
 
@@ -326,4 +326,10 @@ The current Blueprint selects Render Free with no attached disk. Set DATABASE_UR
 
 The database adapter supports PostgreSQL and retains SQLite for local development. scripts/migrate_postgres.py copies the existing SQLite database into an empty Neon database without overwriting target records. See [DEPLOYMENT.md](DEPLOYMENT.md) for ordering and transaction details.
 
-42 existing local tests passed after this change. Actual Neon migration and public deployment are pending account access and have not yet been verified. Historical persistent-disk instructions and evaluation numbers describe earlier versions.
+42 existing local tests passed after this change. The live service uses a fresh Neon database, seeded from the supplied catalogue, as explicitly authorized. Existing local SQLite users, carts and orders were left intact and were not copied. Historical full-suite scores and the original scoring criteria remain unchanged; no full 40-intent rerun was performed for deployment.
+
+## Public deployment smoke verification
+
+Run `.venv/Scripts/python.exe scripts/smoke_public.py https://twiggy-genie-6nco.onrender.com` to check the public endpoint with a fresh disposable demo user. The recorded run passed readiness, missing/invalid bearer rejection, official MCP initialization, all eight typed tools, profile-safe search, cart, preview, placement, invalid/reused confirmation rejection, tracking, cancellation and cross-user order isolation (86.345 seconds). This is a targeted deployment smoke test, not a replacement score for the original 40 intents.
+
+A separate public browser checkout exercised Groq search and cart tool calls, the live ₹286 Masala Dosa cart, explicit preview approval, successful placement and pushed tracking through ACCEPTED, PREPARING, OUT_FOR_DELIVERY and DELIVERED; the cart cleared after placement. Search quality limitations observed: a biryani query surfaced dessert cards from a restaurant named Biryani Express, and a plain-dosa request selected a Masala Dosa variant. These are not counted as full-suite passes or fixes. Model calls on the free tier remain slow.

@@ -1,0 +1,12 @@
+{
+  "base_url": "https://twiggy-genie-6nco.onrender.com",
+  "passed": true,
+  "checks": [
+    "readiness and missing/invalid bearer rejection",
+    "official MCP client initialization and eight typed tools",
+    "safe catalogue, cart, preview, placement, replay rejection, tracking and cancellation",
+    "cross-user order isolation"
+  ],
+  "seconds": 86.345,
+  "sample_intents_rerun": 0
+}
