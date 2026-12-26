@@ -9,5 +9,37 @@
   "duplicate_recipe_images": 0,
   "transient_http_retries": 0,
   "seconds": 8.387,
-  "sample_intents_rerun": 0
+  "sample_intents_rerun": 0,
+  "asset_revision": "9156b25",
+  "final_application_revision": "8d49386",
+  "public_gallery_loaded": 47,
+  "visual_recipe_review": "All 47 photographs reviewed in the public gallery against recipe labels and source descriptions",
+  "named_recipe_cards": {
+    "recipe": "Rasmalai",
+    "loaded": 4,
+    "placeholders": 0
+  },
+  "generic_dessert_retest": {
+    "passed": true,
+    "cards": [
+      "Rasmalai (Large)",
+      "Gulab Jamun",
+      "Fruit Custard (Regular)",
+      "Fruit Custard"
+    ],
+    "all_images_loaded": true,
+    "distinct_base_recipe_images": 3
+  },
+  "local_suite_before_discovery_fix": {
+    "passed": 53,
+    "seconds": 26.21
+  },
+  "targeted_agent_photo_checks_after_fix": {
+    "passed": 14,
+    "seconds": 4.23
+  },
+  "score_function_ast_sha256": "4794fe8b4ea6269532a94b37b6b79584a8b1f4e844215daaf735f8b470024048",
+  "scoring_criteria_changed": false,
+  "initial_audit_note": "An initial post-deployment HTTP audit request returned 502; a subsequent complete asset audit passed. No image assets were missing.",
+  "separate_agent_observation": "The Show me rasmalai browsing turn added one item and previewed it; no order was placed. Recorded separately from photo coverage; not changed in this update."
 }
