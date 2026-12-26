@@ -3,7 +3,7 @@ services:
     name: twiggy-genie
     runtime: docker
     plan: free
-    region: singapore
+    region: oregon
     numInstances: 1
     healthCheckPath: /ready
     envVars:
