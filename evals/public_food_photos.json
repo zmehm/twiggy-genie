@@ -1,0 +1,13 @@
+{
+  "base_url": "https://twiggy-genie-6nco.onrender.com",
+  "passed": true,
+  "catalogue_listings": 3000,
+  "catalogue_recipes": 46,
+  "photo_assets": 47,
+  "missing_recipes": [],
+  "broken_assets": [],
+  "duplicate_recipe_images": 0,
+  "transient_http_retries": 0,
+  "seconds": 8.387,
+  "sample_intents_rerun": 0
+}

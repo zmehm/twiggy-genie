@@ -36,11 +36,18 @@ def display_text(text):
 def search_arguments(args):
     """Meal descriptions are not catalogue dish names."""
     args = dict(args)
+    if (args.get("cuisine") or "").strip().casefold() in {"dessert", "desserts", "sweet", "sweets"}:
+        args["cuisine"] = "Desserts"
     query = args.get("query")
     if query:
         descriptors = {"light", "meal", "lunch", "dinner", "breakfast", "food", "jain",
                        "vegetarian", "veg", "gluten", "free", "friendly"}
         words = re.findall(r"[a-z]+", query.lower())
+        dessert_words = {"dessert", "desserts", "sweet", "sweets"}
+        if dessert_words.intersection(words) and set(words) <= dessert_words | {"food", "options", "vegetarian", "veg", "please"}:
+            args["query"] = None
+            args["cuisine"] = "Desserts"
+            return args
         if words and set(words) <= descriptors:
             args["query"] = "idli" if "light" in words else None
     return args

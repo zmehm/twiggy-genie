@@ -138,6 +138,23 @@ def test_search_normalization_preserves_named_food_and_constraints():
         "query":"idli","constraints":args["constraints"]}
 
 
+def test_generic_dessert_search_uses_cuisine_and_retains_constraints(client,headers,monkeypatch):
+    from twiggy import agent
+    calls=[]
+    async def fake(prompt,usage,schemas):
+        calls.append(prompt)
+        if len(calls)==1:
+            yield json.dumps({'tool':'search_restaurants','args':{'query':'dessert options','cuisine':'dessert','constraints':{'max_total':500}}})
+        else:
+            yield 'SAY Here are the matching dessert options. Which would you like?'
+    monkeypatch.setattr(agent,'generate',fake)
+    events=[json.loads(line) for line in client.post('/api/chat',headers=headers,json={'message':'Show me dessert options under ₹500.'}).text.splitlines()]
+    args=next(e['args'] for e in events if e.get('calling')=='search_restaurants')
+    assert args=={'query':None,'cuisine':'Desserts','constraints':{'max_total':500}}
+    dishes=[d for e in events if isinstance(e.get('result'),list) for r in e['result'] for d in r['options']]
+    assert dishes and all(any(n in d['name'] for n in ['Rasmalai','Gulab Jamun','Fruit Custard']) for d in dishes)
+
+
 def test_unavailable_exact_dish_cannot_be_broadened(client, headers, monkeypatch):
     from twiggy import agent
     async def fake(prompt, usage, schemas):
