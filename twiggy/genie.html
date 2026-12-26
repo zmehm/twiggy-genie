@@ -83,6 +83,7 @@ aside{width:310px;flex-shrink:0}
 .recommendation-copy small{font-size:11px;display:block}
 .recommendation-copy button{margin-top:12px;padding:8px 12px;font-size:12px;width:100%}
 @media(max-width:700px){main{flex-direction:column;padding:12px;gap:16px}#chatPane{width:100%;height:76dvh;padding:14px}aside{width:100%}#chatPane h1{font-size:30px}.recommendation-photo{height:110px}.recommendation-copy{padding:10px}.recommendations{gap:8px}#feed article{max-width:95%}}
+[hidden]{display:none!important}.tool-progress{font-size:12px;color:#778172;margin:10px 0}.photo-fallback{background:#f3eee5;color:#8d8170;min-height:145px;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
 </style>
 <header><strong>✦ Genie</strong><small>by Twiggy</small><div id="account"><select id="city" aria-label="City"></select> <select id="diet" aria-label="Diet"><option value="veg">Vegetarian</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option><option value="nonveg">Non-veg</option></select> <button id="fresh">New demo</button><button id="settings">Account</button></div></header>
 <dialog id="profileBox">
@@ -132,16 +133,28 @@ async function say(message){
  const line=node(feed,'article','')
  line.textContent=message
 }
+const toolLabels={search_restaurants:'Finding matching food',get_menu:'Checking the menu',add_to_cart:'Updating your cart',view_cart:'Refreshing your cart',preview_order:'Reviewing your order',place_order:'Placing your order',track_order:'Checking your delivery',cancel_order:'Cancelling your order'}
+function toolProgress(name){
+ // Keep tool-name metadata for the existing eval recorder, without customer payloads.
+ const metadata=node(feed,'details','');metadata.hidden=true
+ const title=node(metadata,'summary','◌ '+name)
+ const progress=node(feed,'p',(toolLabels[name]||'Working on your request')+'…','tool-progress')
+ progress.setAttribute('role','status')
+ return {title,progress,name}
+}
+function finishProgress(trace,ok=true){
+ if(!trace)return
+ trace.title.textContent=(ok?'✓ ':'× ')+trace.name
+ trace.progress.textContent=(ok?'✓ ':'')+(toolLabels[trace.name]||'Request')+(ok?' · done':' · could not complete')
+}
 async function call(name,args={},silent=false){
- const trace=silent?null:node(feed,'details','')
- const title=trace&&node(trace,'summary','◌  '+name)
+ const trace=silent?null:toolProgress(name)
  const response=await fetch('/mcp',{method:'POST',headers:{Authorization:'Bearer '+token,Accept:'application/json, text/event-stream','Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:crypto.randomUUID(),method:'tools/call',params:{name,arguments:args}})})
  if(!response.ok)throw Error('Connection failed. Start a new demo.')
  const {result,error}=await response.json()
  const data=result?.structuredContent
  if(trace){
- title.textContent=(data?'✓ ':'× ')+name
- node(trace,'pre',JSON.stringify({args:{...args,confirmation_id:undefined},result:data?{...data,confirmation_id:undefined}:result?.content},null,2))
+ finishProgress(trace,!!data)
  feed.scrollTop=feed.scrollHeight
  }
  if(!data)throw Error(error?.message||result?.content[0].text||'Tool failed')
@@ -262,13 +275,10 @@ async function chat(raw){
    if(event.error)throw Error(event.error)
    if(event.calling){
     lastCall={name:event.calling,args:event.args}
-    trace=node(feed,'details','')
-    node(trace,'summary','◌ '+event.calling)
-    node(trace,'pre',JSON.stringify(event.args,null,2))
+    trace=toolProgress(event.calling)
    }
    if(event.result){
-    trace.firstChild.textContent='✓ '+trace.firstChild.textContent.slice(2)
-    node(trace,'pre',JSON.stringify(event.result,null,2))
+    finishProgress(trace)
     if(lastCall?.name==='search_restaurants'&&Array.isArray(event.result)){
      recommendations(event.result,lastCall.args.constraints)
     }
@@ -423,33 +433,40 @@ function notify(text){
  clearTimeout(toastTimer)
  toastTimer=setTimeout(()=>el('toast').textContent='',3000)
 }
+const pexels=(id,label,url)=>({src:'https://images.pexels.com/photos/'+id+'/pexels-photo-'+id+'.jpeg?auto=compress&cs=tinysrgb&w=700',label,url})
 const photos={
- dosa:[5560763,'Dosa and chutneys','https://www.pexels.com/photo/a-pair-of-tosei-on-a-wooden-tray-with-banana-leaf-5560763/'],
- idli:[4331490,'Idli with chutneys','https://www.pexels.com/photo/tasty-indian-dishes-with-spices-and-herbs-4331490/'],
- rice:[7353393,'Biryani and accompaniments','https://www.pexels.com/photo/biryani-with-rice-7353393/'],
- curry:[12737799,'Paneer curry','https://www.pexels.com/photo/close-up-of-a-creamy-indian-dish-in-a-bowl-12737799/'],
- noodles:[4223919,'Asian noodles','https://www.pexels.com/photo/two-bowls-with-noodles-4223919/'],
- dessert:[11887844,'Gulab jamun','https://www.pexels.com/photo/close-up-photo-of-gulab-jamun-11887844/'],
- salad:[406152,'Fresh salad','https://www.pexels.com/photo/bowl-of-vegetable-salad-406152/']
+ dosa:pexels(5560763,'Dosa and chutneys','https://www.pexels.com/photo/a-pair-of-tosei-on-a-wooden-tray-with-banana-leaf-5560763/'),
+ masalaDosa:pexels(12392915,'Masala dosa','https://www.pexels.com/photo/close-up-of-food-12392915/'),
+ mysoreDosa:{src:'https://upload.wikimedia.org/wikipedia/commons/e/e3/Mysore_masala_dosa_%282912728481%29.jpg',label:'Mysore masala dosa · Mike Linksvayer · CC0',url:'https://commons.wikimedia.org/wiki/File:Mysore_masala_dosa_(2912728481).jpg'},
+ idli:pexels(4331490,'Idli with chutneys','https://www.pexels.com/photo/tasty-indian-dishes-with-spices-and-herbs-4331490/'),
+ biryani:pexels(7353393,'Biryani and accompaniments','https://www.pexels.com/photo/biryani-with-rice-7353393/'),
+ paneer:pexels(12737799,'Paneer curry','https://www.pexels.com/photo/close-up-of-a-creamy-indian-dish-in-a-bowl-12737799/'),
+ noodles:pexels(4223919,'Noodles','https://www.pexels.com/photo/two-bowls-with-noodles-4223919/'),
+ jamun:pexels(11887844,'Gulab jamun','https://www.pexels.com/photo/close-up-photo-of-gulab-jamun-11887844/'),
+ brownie:pexels(13215205,'Chocolate brownie','https://www.pexels.com/photo/chocolate-brownie-13215205/'),
+ salad:pexels(406152,'Fresh salad','https://www.pexels.com/photo/bowl-of-vegetable-salad-406152/')
 }
-function photoCategory(name='',cuisine=''){
- const text=name.toLowerCase()
- if(/idli|vada|upma/.test(text))return 'idli'
- if(/dosa/.test(text))return 'dosa'
- if(/biryani|rice|khichdi/.test(text))return 'rice'
- if(/noodle|manchurian|schezwan|kung pao/.test(text))return 'noodles'
- if(/jamun|custard|rasmalai|brownie|chikki/.test(text))return 'dessert'
- if(/salad|sprouts|bowl/.test(text))return 'salad'
- return {'South Indian':'dosa','Chinese':'noodles','Biryani':'rice','Desserts':'dessert','Healthy':'salad'}[cuisine]||'curry'
+function photoCategory(name=''){
+ const text=name.toLowerCase().replace(/\s*\([^)]*\)/g,'').trim()
+ if(/mysore.*dosa/.test(text))return 'mysoreDosa'
+ if(/masala dosa/.test(text))return 'masalaDosa'
+ if(/^(plain )?dosa$/.test(text))return 'dosa'
+ if(/idli/.test(text))return 'idli'
+ if(/^hyderabadi chicken biryani$/.test(text))return 'biryani'
+ if(/^paneer butter masala$/.test(text))return 'paneer'
+ if(/hakka noodles/.test(text))return 'noodles'
+ if(/gulab jamun/.test(text))return 'jamun'
+ if(/chocolate brownie/.test(text))return 'brownie'
+ if(/^fresh salad$/.test(text))return 'salad'
+ return null
 }
 function foodPhoto(parent,name,cuisine,cls){
- const [id,description]=photos[photoCategory(name,cuisine)]
+ const photo=photos[photoCategory(name)]
+ if(!photo)return node(parent,'div','Photo coming soon','photo-fallback '+cls)
  const image=node(parent,'img','',cls)
- image.alt=description+' · illustrative photo'
- image.src='https://images.pexels.com/photos/'+id+'/pexels-photo-'+id+'.jpeg?auto=compress&cs=tinysrgb&w=700'
- image.loading='lazy'
- image.decoding='async'
- image.referrerPolicy='no-referrer'
+ image.alt=photo.label+' · illustrative photo'
+ image.src=photo.src
+ image.loading='lazy';image.decoding='async';image.referrerPolicy='no-referrer'
  image.onerror=()=>{image.hidden=true;node(parent,'span','Photo unavailable','photo-fallback')}
  return image
 }
@@ -475,7 +492,7 @@ function recommendations(restaurants,constraints){
 const credits=node(document.querySelector('aside'),'details','','photo-credits')
 node(credits,'summary','About food photos')
 node(credits,'p','Illustrative stock photography. Actual dishes and portions may vary.')
-for(const [id,label,url] of Object.values(photos)){
+for(const {label,url} of Object.values(photos)){
  const link=node(credits,'a',label)
  link.href=url;link.target='_blank';link.rel='noopener noreferrer'
 }
