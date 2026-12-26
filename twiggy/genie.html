@@ -189,11 +189,57 @@ async function approve(p){
  return
  }
  quote=null
- order=await call('place_order',{confirmation_id:p.confirmation_id,confirmed:true,high_value_acknowledged:extra,budget_override_acknowledged:extra})
+ const approval={confirmation_id:p.confirmation_id,confirmed:true,high_value_acknowledged:extra,budget_override_acknowledged:extra}
+ const config=await paymentApi('/api/payments/config')
+ if(config.mode==='test'){
+  showPayment(await paymentApi('/api/payments',approval))
+  return
+ }
+ order=await call('place_order',approval)
  draw(await call('view_cart'))
  follow(order)
  await say('Order placed for ₹'+order.cart.total+'. Ask me to track or cancel it.')
 }
+let pendingPayment,paymentStatusNode,paymentChecking=false
+async function paymentApi(path,body){
+ const r=await fetch(path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})})
+ const data=await r.json()
+ if(!r.ok)throw Error(data.error?.message||'Payment unavailable')
+ return data
+}
+function showPayment(p){
+ pendingPayment=p
+ const box=node(feed,'article','','payment-card')
+ node(box,'h2','Test payment · ₹'+p.amount)
+ node(box,'p','No real money. This QR opens a simulation page, not a UPI payment app.')
+ const img=node(box,'img');img.src=p.qr_image;img.alt='Test checkout QR code';img.width=240;img.height=240
+ const link=node(box,'a','Open test payment page');link.href=p.payment_url;link.target='_blank';link.rel='noopener noreferrer';link.style.display='block'
+ node(box,'p','Expires at '+new Date(p.expires_at*1000).toLocaleTimeString()+'. The order is placed only after successful test payment.')
+ paymentStatusNode=node(box,'p','Waiting for test payment…');paymentStatusNode.setAttribute('role','status')
+ button(box,'Check payment status',()=>checkPayment(),'primary')
+ feed.scrollTop=feed.scrollHeight
+}
+async function checkPayment(){
+ if(!pendingPayment||paymentChecking)return
+ const current=pendingPayment,accountToken=token
+ paymentChecking=true
+ try{
+  const p=await paymentApi('/api/payments/'+encodeURIComponent(current.id))
+  if(accountToken!==token||pendingPayment!==current)return
+  if(p.status==='PAID'&&p.order_id){
+   pendingPayment=null
+   paymentStatusNode.textContent='Test payment verified. Order placed.'
+   order=await call('track_order',{order_id:p.order_id})
+   draw(await call('view_cart'))
+   follow(order)
+   await say('Test payment successful. Order placed for ₹'+order.cart.total+'. Ask me to track it.')
+  }else if(p.expired){
+   paymentStatusNode.textContent='Test payment expired. Review your cart again.'
+   pendingPayment=null
+  }
+ }finally{paymentChecking=false}
+}
+setInterval(()=>{if(pendingPayment&&!busy)checkPayment().catch(()=>{})},5000)
 async function chat(raw){
  node(feed,'article',raw,'mine')
  if(quote&&/^yes[.!]?$/i.test(raw.trim()))return approve(quote)
@@ -290,7 +336,7 @@ function readProfile(){
 async function activate(newToken,registered){
  tracking?.abort()
  token=newToken
- quote=order=null
+ quote=order=pendingPayment=null
  extra=false
  basket=null
  input.value=''

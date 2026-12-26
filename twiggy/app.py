@@ -224,5 +224,7 @@ def create_app(db_path: str | None = None, simulator: bool = True) -> FastAPI:
     # FastAPI routes take precedence; the SDK's own /mcp remains exactly /mcp.
     from .agent import install
     install(app)
+    from .payments import install as install_payments
+    install_payments(app, commerce, Depends(user))
     app.mount("/",mcp_app)
     return app

@@ -230,33 +230,46 @@ class Commerce:
         if cart.violations:
             raise CommerceError(cart.violations[0], "Checkout rejected: " + ", ".join(cart.violations))
 
+    def _checkout_quote(self, conn, user_id, request):
+        user, profile = self._user(conn,user_id)
+        preview = conn.execute("SELECT * FROM previews WHERE id=? AND user_id=?", (request.confirmation_id,user_id)).fetchone()
+        if not preview:
+            raise CommerceError("INVALID_CONFIRMATION", "Preview this user's cart first", 404)
+        if preview["consumed"]:
+            raise CommerceError("CONFIRMATION_USED", "This confirmation has already been used", 409)
+        if preview["expires_at"] <= time.time():
+            raise CommerceError("CONFIRMATION_EXPIRED", "Preview the cart again", 409)
+        cart = self._cart(conn,user_id)
+        if cart.version != preview["cart_version"] or user["profile_version"] != preview["profile_version"]:
+            raise CommerceError("CART_CHANGED", "Cart or profile changed; preview again", 409)
+        self._validate_checkout(cart)
+        if cart.model_dump_json() != preview["snapshot_json"]:
+            raise CommerceError("QUOTE_CHANGED", "Prices, eligibility or delivery estimate changed; preview again", 409)
+        if cart.total>2000 and not request.high_value_acknowledged:
+            raise CommerceError("HIGH_VALUE_CONFIRMATION_REQUIRED", "Ask explicitly for approval above ₹2,000")
+        if cart.total>profile.budget and not request.budget_override_acknowledged:
+            raise CommerceError("BUDGET_CONFIRMATION_REQUIRED", "Ask explicitly before exceeding the default budget")
+        return cart
+
     def place_order(self, user_id: str, request: Place) -> OrderView:
         with self.db.connect(write=True) as conn:
-            user, profile = self._user(conn,user_id)
-            preview = conn.execute("SELECT * FROM previews WHERE id=? AND user_id=?", (request.confirmation_id,user_id)).fetchone()
-            if not preview:
-                raise CommerceError("INVALID_CONFIRMATION", "Preview this user's cart first", 404)
-            if preview["consumed"]:
-                raise CommerceError("CONFIRMATION_USED", "This confirmation has already been used", 409)
-            if preview["expires_at"] <= time.time():
-                raise CommerceError("CONFIRMATION_EXPIRED", "Preview the cart again", 409)
-            cart = self._cart(conn,user_id)
-            if cart.version != preview["cart_version"] or user["profile_version"] != preview["profile_version"]:
-                raise CommerceError("CART_CHANGED", "Cart or profile changed; preview again", 409)
-            self._validate_checkout(cart)
-            if cart.model_dump_json() != preview["snapshot_json"]:
-                raise CommerceError("QUOTE_CHANGED", "Prices, eligibility or delivery estimate changed; preview again", 409)
-            if cart.total>2000 and not request.high_value_acknowledged:
-                raise CommerceError("HIGH_VALUE_CONFIRMATION_REQUIRED", "Ask explicitly for approval above ₹2,000")
-            if cart.total>profile.budget and not request.budget_override_acknowledged:
-                raise CommerceError("BUDGET_CONFIRMATION_REQUIRED", "Ask explicitly before exceeding the default budget")
-            order_id, now = secrets.token_urlsafe(24), time.time()
-            conn.execute("INSERT INTO orders VALUES(?,?,?,?,?,?,?)", (order_id,user_id,request.confirmation_id,"PLACED",cart.model_dump_json(),now,now))
-            conn.execute("INSERT INTO order_events(order_id,status,occurred_at) VALUES(?,?,?)", (order_id,"PLACED",now))
-            conn.execute("UPDATE previews SET consumed=1 WHERE id=?", (request.confirmation_id,))
-            conn.execute("DELETE FROM cart_items WHERE user_id=?", (user_id,))
-            conn.execute("UPDATE carts SET version=version+1,constraints_json='{}' WHERE user_id=?", (user_id,))
-            return self._order(conn,user_id,order_id)
+            return self._place_order(conn, user_id, request)
+
+    def _place_order(self, conn, user_id, request):
+        from .payments import payment_mode
+        cart = self._checkout_quote(conn, user_id, request)
+        if payment_mode() == "test":
+            payment = conn.execute("SELECT * FROM payments WHERE preview_id=? AND user_id=? AND status='PAID'", (request.confirmation_id,user_id)).fetchone()
+            if not payment or payment["amount_paise"] != round(cart.total*100):
+                raise CommerceError("PAYMENT_REQUIRED", "Complete the test payment before placing this order", 409)
+        order_id, now = secrets.token_urlsafe(24), time.time()
+        conn.execute("INSERT INTO orders VALUES(?,?,?,?,?,?,?)", (order_id,user_id,request.confirmation_id,"PLACED",cart.model_dump_json(),now,now))
+        conn.execute("INSERT INTO order_events(order_id,status,occurred_at) VALUES(?,?,?)", (order_id,"PLACED",now))
+        conn.execute("UPDATE previews SET consumed=1 WHERE id=?", (request.confirmation_id,))
+        conn.execute("DELETE FROM cart_items WHERE user_id=?", (user_id,))
+        conn.execute("UPDATE carts SET version=version+1,constraints_json='{}' WHERE user_id=?", (user_id,))
+        return self._order(conn,user_id,order_id)
+
 
     def _order(self, conn, user_id, order_id):
         row = conn.execute("SELECT * FROM orders WHERE id=? AND user_id=?", (order_id,user_id)).fetchone()

@@ -9,7 +9,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from twiggy.db import Database
 
 TABLES = ["users","restaurants","dishes","tokens","carts","cart_items",
-          "previews","orders","order_events","conversations"]
+          "previews","orders","order_events","conversations","payments"]
 
 
 def migrate(source_path, destination):
@@ -24,6 +24,9 @@ def migrate(source_path, destination):
             if any(conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0] for table in TABLES):
                 raise ValueError("Target contains data. Migration cancelled without copying.")
             for table in TABLES:
+                if table == "payments" and not source.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='payments'").fetchone():
+                    counts[table] = 0  # Older local databases predate optional test payments.
+                    continue
                 cursor = source.execute(f"SELECT * FROM {table}")
                 columns = [col[0] for col in cursor.description]
                 rows = cursor.fetchall()

@@ -120,7 +120,7 @@ inside an external assistant; that assistant must enforce its conversation bound
   profile budget is a default that requires approval to exceed. All money is stored
   in integer paise; public prices/totals are rupees.
 - This demo has **zero delivery/service fees and no additional taxes**. The displayed
-  total is the full simulated charge. No payments or actual deliveries occur.
+  total is the full simulated charge. No real-money payments or actual deliveries occur.
 - A cart contains one restaurant. `quantity` sets the absolute quantity; zero removes.
   `replace_dish_id` swaps atomically. Constraints can only tighten while the cart has
   items; emptying the cart resets them.
@@ -356,3 +356,13 @@ Only the two reported flows were tested publicly with live Groq: Bengaluru veget
 Browser placement happens outside model conversation history. Genie now reads the authenticated user's persisted recent orders, calls `track_order` for tracking requests such as “Where is my order?” or “track my order?”, and includes recent-order context for other model turns. An empty post-checkout cart is not evidence of no order. Multiple active orders trigger a clarification. Eleven agent tests passed, including tracking without any placement in model history and cross-user isolation. This targeted change does not alter the original scoring criteria or historical full-suite results.
 
 The targeted public checkout-to-chat check passed on deployed commit `acb8d20`: “Where is my order?” called `track_order` and returned the actual ACCEPTED status. [Evidence](evals/public_tracking_fix.json). No sample intents were rerun.
+
+## Test QR checkout (no real money)
+
+Set `TWIGGY_PAYMENT_MODE=test` to require simulated payment after explicit cart approval. The Render Blueprint selects this mode. Genie generates a scannable QR for a clearly labelled **Twiggy test payment page**; it does not contain a UPI payment URI and cannot charge PhonePe, Google Pay or a bank account. Open the link or scan it with a phone camera, then choose **Simulate successful payment**. Genie polls the authenticated payment status, clears the cart and tracks the order after server confirmation.
+
+`POST /api/payments` takes the same approved confirmation fields as placement; `GET /api/payments/{id}` is owner-authenticated. The payment capability link is short-lived and authorizes only that simulated transaction. Creation validates quote, expiry, diet, allergens and spending acknowledgements. The server recomputes the amount and binds it to the user and exact preview. Payment success, preview consumption and order creation are atomic and idempotent. Cart/profile changes or expiry reject payment without creating an order. Neither REST nor MCP can bypass payment in this mode.
+
+`TWIGGY_PAYMENT_MODE=demo` retains the original challenge's simulated direct checkout for existing clients. The original scoring function and recorded eval results are unchanged. Historical direct-checkout smoke traces predate the QR gate. The updated public smoke script supports either mode.
+
+Live UPI/PhonePe is **not connected**. It requires an approved merchant gateway account, server-only credentials, verified provider status/webhooks, capture/amount/currency reconciliation and refund handling. A user-entered transaction reference or client success callback must never authorize a real order. No live-payment mode or credentials are included in this implementation. Local verification: 51 tests passed, including test-payment gating, concurrent replay, expiry, changed cart/profile and ownership checks; JavaScript syntax passed. No 40-intent rerun was performed.

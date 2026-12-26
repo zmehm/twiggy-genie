@@ -59,3 +59,15 @@ CREATE TABLE IF NOT EXISTS conversations (
  user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
  history_json TEXT NOT NULL CHECK ((history_json::jsonb) IS NOT NULL)
 );
+
+CREATE TABLE IF NOT EXISTS payments (
+ id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id),
+ preview_id TEXT NOT NULL UNIQUE REFERENCES previews(id),
+ amount_paise INTEGER NOT NULL CHECK(amount_paise > 0),
+ status TEXT NOT NULL CHECK(status IN ('PENDING','PAID')),
+ public_token TEXT NOT NULL UNIQUE,
+ approval_json TEXT NOT NULL,
+ expires_at DOUBLE PRECISION NOT NULL,
+ created_at DOUBLE PRECISION NOT NULL,
+ order_id TEXT UNIQUE REFERENCES orders(id)
+);

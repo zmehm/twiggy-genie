@@ -7,6 +7,8 @@ services:
     numInstances: 1
     healthCheckPath: /ready
     envVars:
+      - key: TWIGGY_PAYMENT_MODE
+        value: test
       - key: TWIGGY_REQUIRE_POSTGRES
         value: "true"
       - key: LLM_API_KEY

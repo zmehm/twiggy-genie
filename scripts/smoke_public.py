@@ -43,7 +43,17 @@ async def main():
                 assert cart["items"] and not cart["violations"]
                 await call("place_order", {"confirmation_id": "invalid-confirmation-id-12345", "confirmed": True}, blocked=True)
                 preview = await call("preview_order")
-                order = await call("place_order", {"confirmation_id": preview["confirmation_id"], "confirmed": True})
+                approval = {"confirmation_id": preview["confirmation_id"], "confirmed": True}
+                config = (await http.get('/api/payments/config', headers={"Authorization":"Bearer "+token})).raise_for_status().json()
+                if config['mode'] == 'test':
+                    await call('place_order', approval, blocked=True)
+                    payment = (await http.post('/api/payments',headers={"Authorization":"Bearer "+token},json=approval)).raise_for_status().json()
+                    from urllib.parse import urlsplit
+                    paid = (await http.post(urlsplit(payment['payment_url']).path,json={'simulate':True})).raise_for_status().json()
+                    order = await call('track_order',{'order_id':paid['order_id']})
+                    checks.append('test payment required before atomic order creation')
+                else:
+                    order = await call("place_order", approval)
                 await call("place_order", {"confirmation_id": preview["confirmation_id"], "confirmed": True}, blocked=True)
                 tracked = await call("track_order", {"order_id": order["order_id"]})
                 assert tracked["order_id"] == order["order_id"]
