@@ -1,0 +1,9 @@
+**
+!Dockerfile
+!requirements.lock.txt
+!pyproject.toml
+!twiggy/
+!twiggy/**
+!1797832421911-twiggy_genie_v1/
+!1797832421911-twiggy_genie_v1/**
+**/__pycache__/

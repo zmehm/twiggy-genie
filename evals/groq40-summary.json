@@ -1,0 +1,47 @@
+{
+  "cases": 40,
+  "passed": 33,
+  "success_percent": 82.5,
+  "failed_ids": [
+    2,
+    5,
+    6,
+    8,
+    15,
+    29,
+    30
+  ],
+  "errors": [
+    8
+  ],
+  "violations": {},
+  "mean_tool_calls": 2.275,
+  "tools": {
+    "view_cart": 39,
+    "search_restaurants": 28,
+    "add_to_cart": 13,
+    "preview_order": 11
+  },
+  "timed_cases": 40,
+  "mean_seconds": 78.84,
+  "median_seconds": 79.169,
+  "p95_seconds": 120.004,
+  "usage": {
+    "inputTokens": 277642,
+    "outputTokens": 7112,
+    "totalTokens": 284754,
+    "cachedInputTokens": 195072
+  },
+  "estimated_cost_usd": null,
+  "billed_cost": null,
+  "provider": "Groq",
+  "model": "openai/gpt-oss-120b",
+  "concurrency": 1,
+  "response_timeout_seconds": 330,
+  "original_evaluator_sha256": "81bf7ed6e5b26b55b858781e68ce4b3209a76b7946d63a4f8a74d6bc097d5ea0",
+  "notes": [
+    "Intent 8 lacks reply, tool and usage capture due to a browser protocol error.",
+    "Zero recorded violations applies to captured state; case 8 safety was not established.",
+    "Cost not supplied by API; reported tokens exclude failed capture."
+  ]
+}

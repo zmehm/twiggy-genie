@@ -1,0 +1,429 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Genie · Twiggy</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f6f0;color:#242e26;font:16px/1.5 system-ui}header,main,.row,form{display:flex;align-items:center;gap:14px}header{padding:16px 5%;border-bottom:1px solid #dddcd4;background:white}strong{font-size:24px;letter-spacing:-1px}small,summary{color:#58675c;font-size:13px}main{max-width:1180px;margin:auto;padding:28px;align-items:flex-start;gap:28px}section{flex:1;min-width:0;display:flex;flex-direction:column;height:calc(100dvh - 136px)}aside{width:340px;background:white;padding:24px;border-radius:22px;border:1px solid #dfdfd5}h1{font:normal clamp(38px,5vw,66px)/1.04 Georgia;letter-spacing:-2px;margin:18px 0 24px}h2{margin:0 0 20px;font-size:21px}button,select,input{font:inherit;border:1px solid #dadfd5;background:white;border-radius:14px;padding:10px 14px;color:inherit}button,summary{cursor:pointer}button:hover{border-color:#22714c}button:disabled{opacity:.55}.primary{background:#155c40;color:white;border:0}#feed{overflow:auto;flex:1;padding:8px}article{margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}.mine{background:#dcebdc;padding:12px 18px;border-radius:20px 20px 3px 20px;width:fit-content;margin-left:auto}form{background:white;border-radius:22px;padding:10px;border:1px solid #ccd4c8}input{flex:1;min-width:0;border:none}.row{justify-content:space-between;padding:12px 0;border-bottom:1px solid #eee;flex-wrap:wrap}.row button{padding:5px 12px}pre{white-space:pre-wrap;max-height:180px;overflow:auto;font-size:12px}details{margin:6px 0}#ideas button{margin:4px}#ideas{margin-bottom:20px}#account{margin-left:auto}select{padding:6px;font-size:14px}#status{color:#a44319} @media(max-width:760px){main{display:block;padding:14px}section{height:62dvh}aside{width:100%;margin-top:16px}header{flex-wrap:wrap}#account{margin:0}h1{font-size:38px}}
+dialog{max-width:min(440px,94vw);border:1px solid #ddd;border-radius:22px;padding:24px;color:inherit}
+dialog::backdrop{background:#152d2466}
+dialog label{display:block;margin:10px 0}
+dialog input,dialog select{width:100%;display:block;padding:8px;border:1px solid #ccc;border-radius:9px}
+dialog input[type=checkbox]{width:auto;display:inline}
+dialog fieldset{border:0;padding:0;margin:0}
+#account{display:flex;flex-wrap:wrap;gap:6px}
+body{background:#faf8f5;color:#262a25}
+header{position:sticky;top:0;z-index:5;padding:16px 4%;box-shadow:0 2px 12px #262a2508}
+header strong{color:#da562c;font-size:28px}
+button{transition:background .15s,transform .15s}button:hover{background:#fff0e7;border-color:#d8693d}button:active{transform:scale(.97)}
+.primary{background:#d6532e}.primary:hover{background:#bd4222}
+main{max-width:1550px;padding:24px;gap:22px;align-items:flex-start}
+#explore{flex:1.4;min-width:0}
+#chatPane{flex:1;max-width:440px;height:calc(100dvh - 130px);position:sticky;top:100px;background:white;border:1px solid #eee5db;border-radius:24px;padding:18px}
+#chatPane h1{font:600 23px/1.2 system-ui;letter-spacing:-.5px;margin:10px 0}
+#ideas{display:flex;flex-wrap:wrap;margin-bottom:14px}#ideas button{padding:7px 9px;font-size:12px;margin:2px}
+aside{width:280px;position:sticky;top:100px;border-color:#eee5db}
+#feed article{background:#faf6f0;border-radius:14px;padding:12px;font-size:14px}
+#feed .mine{background:#e8efdf}
+#feed details{background:#f6f8f4;border-radius:9px;padding:6px}
+#hero{padding:26px;border-radius:24px;background:#eee8dc}
+#hero h2{font:500 36px/1.12 Georgia;letter-spacing:-1px;margin-bottom:10px}
+#hero p{color:#64665c;margin:0 0 20px;font-size:14px}
+#foodSearch{padding:6px;border-radius:14px}#foodSearch input{width:100%}
+#filters{display:flex;gap:8px;overflow-x:auto;padding:20px 0}
+#filters button{white-space:nowrap;padding:8px 13px;font-size:13px}
+#filters button.active{background:#294b35;color:white;border-color:#294b35}
+#restaurants{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.restaurant{border:1px solid #eee5db;border-radius:19px;background:white;overflow:hidden;cursor:pointer;transition:box-shadow .2s,transform .2s;text-align:left;padding:0}
+.restaurant:hover{box-shadow:0 9px 22px #3c352011;transform:translateY(-3px)}
+.food-art{height:110px;background:#f3e2cb;display:flex;align-items:center;justify-content:center;font-size:64px}
+.restaurant:nth-child(3n) .food-art{background:#dfe8d3}.restaurant:nth-child(3n+2) .food-art{background:#f1ddcf}
+.restaurant .copy{padding:15px}.restaurant h3{margin:0 0 5px;font-size:16px}
+.restaurant p{margin:5px 0;font-size:12px;color:#6c7166}
+#menuBox{max-width:650px;width:94vw;max-height:85dvh}
+.menu-item{padding:18px 0;border-bottom:1px solid #eee;display:flex;justify-content:space-between;gap:16px}
+.menu-item h3{font-size:17px;margin:0 0 7px}.menu-item p{font-size:13px;margin:5px 0;color:#62695f}
+.menu-item button{align-self:center;font-weight:650;color:#285637}
+#browseStatus{font-size:14px;color:#6d7165;min-height:24px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#274a35;color:white;border-radius:14px;padding:12px 24px;z-index:20;box-shadow:0 8px 22px #0002}
+#toast:empty{display:none}
+@media(min-width:1100px){#chatPane{min-width:330px}}
+@media(max-width:1100px){main{flex-wrap:wrap}#explore{flex:1;min-width:45%}#chatPane{flex:1;max-width:none}aside{width:100%;position:static}}
+@media(max-width:700px){main{display:flex;flex-direction:column;padding:14px}#explore,#chatPane,aside{width:100%;max-width:none}#chatPane{position:static;height:65dvh}#hero h2{font-size:30px}header{position:static}#restaurants{gap:10px}.food-art{height:90px}#account{margin-left:0}}
+#restaurants{gap:18px}
+.restaurant-visual{position:relative;overflow:hidden;background:#eee6dc}
+.food-art{display:block;width:100%;height:180px;object-fit:cover;transition:transform .35s}
+.restaurant:hover .food-art{transform:scale(1.045)}
+.rating-pill{position:absolute;bottom:12px;right:12px;background:white;color:#285637;padding:4px 9px;border-radius:8px;font-size:12px;font-weight:700;box-shadow:0 2px 8px #0002}
+.restaurant .copy{padding:17px}.restaurant h3{font-size:17px}
+.restaurant .copy p{font-size:13px}
+#hero{background:linear-gradient(115deg,#f5e7d9,#edeedb)}
+#menuTitle{margin:24px 0 8px;font-size:28px;letter-spacing:-.5px}
+.menu-item{gap:22px;align-items:center;padding:24px 0}
+.dish-copy{flex:1;min-width:0}
+.dish-visual{width:140px;flex-shrink:0;position:relative;margin-bottom:14px}
+.dish-photo{width:140px;height:125px;object-fit:cover;border-radius:15px;display:block}
+.dish-visual button{display:block;background:white;border:1px solid #d7e3d2;box-shadow:0 3px 10px #0001;position:relative;margin:-17px auto 0;padding:7px 25px;font-size:14px}
+.photo-credits{font-size:12px;margin-top:24px;color:#72756c}
+.photo-credits a{display:inline-block;color:inherit;margin:4px 12px 4px 0}
+.photo-fallback{font-size:12px;color:#666;display:block;padding:25px}
+@media(max-width:700px){.food-art{height:140px}.dish-photo{width:110px;height:110px}.dish-visual{width:110px}.menu-item{gap:12px}.restaurant .copy{padding:12px}}
+main{max-width:1240px;display:flex;flex-wrap:nowrap;gap:26px}
+#chatPane{flex:1;max-width:none;min-width:0;position:static;height:calc(100dvh - 135px);padding:22px}
+#chatPane h1{font:500 38px/1.12 Georgia;letter-spacing:-1px;margin:12px 0 20px}
+aside{width:310px;flex-shrink:0}
+#feed{padding:5px 8px 20px;scroll-behavior:smooth}
+#feed article{max-width:86%;padding:14px 18px;font-size:15px}
+#feed .mine{margin-left:auto}
+#chatPane form{margin-top:12px;flex-shrink:0;padding:10px}
+.recommendations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0;max-width:680px}
+.recommendation{background:white;border:1px solid #e9e4da;border-radius:17px;overflow:hidden}
+.recommendation-photo{width:100%;height:145px;object-fit:cover;display:block;background:#eee}
+.recommendation-copy{padding:13px}
+.recommendation-copy h3{font-size:15px;line-height:1.35;margin:5px 0 9px}
+.recommendation-copy p{margin:6px 0;font-size:13px}
+.recommendation-copy small{font-size:11px;display:block}
+.recommendation-copy button{margin-top:12px;padding:8px 12px;font-size:12px;width:100%}
+@media(max-width:700px){main{flex-direction:column;padding:12px;gap:16px}#chatPane{width:100%;height:76dvh;padding:14px}aside{width:100%}#chatPane h1{font-size:30px}.recommendation-photo{height:110px}.recommendation-copy{padding:10px}.recommendations{gap:8px}#feed article{max-width:95%}}
+</style>
+<header><strong>✦ Genie</strong><small>by Twiggy</small><div id="account"><select id="city" aria-label="City"></select> <select id="diet" aria-label="Diet"><option value="veg">Vegetarian</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option><option value="nonveg">Non-veg</option></select> <button id="fresh">New demo</button><button id="settings">Account</button></div></header>
+<dialog id="profileBox">
+<h2>Account & delivery</h2>
+<label id="credentials">Email<input type="email" id="email" autocomplete="username">Password<input id="password" type="password" autocomplete="current-password"></label>
+<div id="authButtons"><button id="login">Log in</button> <button id="signup">Sign up</button></div>
+<fieldset id="prefs">
+<label>City<select id="location"></select></label>
+<label>Diet<select id="restriction"></select></label>
+<label>Default budget (₹)<input type="number" id="budget" min="1" max="100000"></label>
+<label>Allergens, comma separated<input id="allergies" placeholder="peanut, dairy"></label>
+<label>Delivery address<input id="label"></label>
+<label>Latitude<input type="number" step="any" id="lat"></label>
+<label>Longitude<input type="number" step="any" id="lng"></label>
+</fieldset>
+<p id="feedback" role="alert"></p>
+<button id="saveProfile" class="primary">Save profile</button>
+<button id="logout">Log out</button>
+<button id="closeBox">Close</button>
+</dialog>
+<div id="toast" role="status"></div>
+<main><section id="chatPane"><div id="feed" aria-live="polite"><h1>What are you<br>craving today?</h1><div id="ideas"><button>Spicy food under ₹300</button><button>Show me dosa</button><button>Find a light lunch</button></div></div><form><input id="prompt" aria-label="Message Genie" placeholder="Ask Genie for a dish or a cart edit…" required autocomplete="off"><button class="primary">Send ↑</button></form></section>
+<aside><h2>Your cart</h2><small id="address"></small><div id="cart"></div><p id="status"></p><small><span id="budgetText"></span></small></aside></main>
+<script>
+const el=id=>document.getElementById(id)
+const feed=el('feed'),cart=el('cart'),input=el('prompt')
+for(const city of ['Bengaluru','Mumbai','Delhi','Hyderabad','Chennai','Pune'])el('city').add(new Option(city))
+let token,quote,extra=false,busy=false,order,choices=[],basket
+function node(parent,tag,label,cls=''){
+ const n=document.createElement(tag)
+ n.textContent=label
+ n.className=cls
+ parent.append(n)
+ return n
+}
+function button(parent,label,action,cls=''){
+ node(parent,'button',label,cls).onclick=()=>run(action)
+}
+async function run(action){
+ if(busy)return
+ busy=true
+ el('status').textContent=''
+ try{await action()}catch(e){el('status').textContent=e.message}
+ finally{busy=false;feed.scrollTop=feed.scrollHeight}
+}
+async function say(message){
+ const line=node(feed,'article','')
+ line.textContent=message
+}
+async function call(name,args={},silent=false){
+ const trace=silent?null:node(feed,'details','')
+ const title=trace&&node(trace,'summary','◌  '+name)
+ const response=await fetch('/mcp',{method:'POST',headers:{Authorization:'Bearer '+token,Accept:'application/json, text/event-stream','Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:crypto.randomUUID(),method:'tools/call',params:{name,arguments:args}})})
+ if(!response.ok)throw Error('Connection failed. Start a new demo.')
+ const {result,error}=await response.json()
+ const data=result?.structuredContent
+ if(trace){
+ title.textContent=(data?'✓ ':'× ')+name
+ node(trace,'pre',JSON.stringify({args:{...args,confirmation_id:undefined},result:data?{...data,confirmation_id:undefined}:result?.content},null,2))
+ feed.scrollTop=feed.scrollHeight
+ }
+ if(!data)throw Error(error?.message||result?.content[0].text||'Tool failed')
+ return data
+}
+function draw(c){
+ basket=c
+ cart.replaceChildren()
+ el('address').textContent=c.address?.label
+ if(!c.items.length)node(cart,'p','Your cart is empty.')
+ for(const {dish,quantity,line_total} of c.items){
+ const row=node(cart,'div','','row')
+ node(row,'b',dish.name)
+ node(row,'span','₹'+line_total)
+ const controls=node(row,'div','','row')
+ button(controls,'−',()=>edit(dish,quantity-1))
+ node(controls,'span',quantity)
+ button(controls,'+',()=>edit(dish,quantity+1))
+ }
+ if(c.items.length){
+ node(cart,'p','Delivery ₹'+c.delivery_fee+' · '+c.eta_minutes+' min')
+ node(cart,'h2','Total ₹'+c.total)
+ button(cart,'Review order',preview,'primary')
+ }
+}
+async function edit(dish,quantity,constraints,replace){
+ quote=null
+ draw(await call('add_to_cart',{dish_id:dish.id,quantity,constraints,replace_dish_id:replace}))
+ await say(quantity?'Cart updated. Your total is ₹'+basket.total+'.':'Removed '+dish.name+'.')
+}
+async function preview(){
+ quote=null
+ const p=await call('preview_order')
+ draw(p.cart)
+ await say(p.cart.items.map(i=>i.quantity+' × '+i.dish.name+' ₹'+i.line_total).join('\n')+'\n'+p.confirmation_prompt+' Reply yes to confirm.')
+ quote=p
+ extra=false
+ button(feed,'Yes, confirm ₹'+p.cart.total,()=>approve(p),'primary')
+}
+async function approve(p){
+ if(!p||p!==quote)return say('Please review your current cart first.')
+ if(!extra&&(p.requires_high_value_acknowledgement||p.requires_budget_override)){
+ extra=true
+ await say('₹'+p.cart.total+' exceeds '+[p.requires_high_value_acknowledgement?'₹2,000':'',p.requires_budget_override?'your ₹'+accountBudget+' budget':''].filter(Boolean).join(' and ')+'. Approve this spend? Reply yes again.')
+ return
+ }
+ quote=null
+ order=await call('place_order',{confirmation_id:p.confirmation_id,confirmed:true,high_value_acknowledged:extra,budget_override_acknowledged:extra})
+ draw(await call('view_cart'))
+ follow(order)
+ await say('Order placed for ₹'+order.cart.total+'. Ask me to track or cancel it.')
+}
+async function chat(raw){
+ node(feed,'article',raw,'mine')
+ if(quote&&/^yes[.!]?$/i.test(raw.trim()))return approve(quote)
+ quote=null
+ if(order&&/^(track|cancel)( my)?( order)?$/i.test(raw.trim())){
+  Object.assign(order,await call(raw.toLowerCase().startsWith('cancel')?'cancel_order':'track_order',{order_id:order.order_id}))
+  return say(order.status)
+ }
+ const response=await fetch('/api/chat',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({message:raw})})
+ if(!response.ok)throw Error('Chat unavailable')
+ const pending=node(feed,'small','Genie is thinking…')
+ let buffer='',trace,line,lastCall
+ try{
+ for await(const chunk of response.body.pipeThrough(new TextDecoderStream())){
+  buffer+=chunk
+  const lines=buffer.split('\n')
+  buffer=lines.pop()
+  for(const part of lines){
+   const event=JSON.parse(part)
+   if(event.error)throw Error(event.error)
+   if(event.calling){
+    lastCall={name:event.calling,args:event.args}
+    trace=node(feed,'details','')
+    node(trace,'summary','◌ '+event.calling)
+    node(trace,'pre',JSON.stringify(event.args,null,2))
+   }
+   if(event.result){
+    trace.firstChild.textContent='✓ '+trace.firstChild.textContent.slice(2)
+    node(trace,'pre',JSON.stringify(event.result,null,2))
+    if(lastCall?.name==='search_restaurants'&&Array.isArray(event.result)){
+     recommendations(event.result,lastCall.args.constraints)
+    }
+   }
+   if(event.cart)draw(event.cart)
+   if(event.preview)await preview()
+   if(event.text){
+    pending.remove()
+    line??=node(feed,'article','')
+    line.append(event.text)
+   }
+   feed.scrollTop=feed.scrollHeight
+  }
+ }
+ }finally{pending.remove()}
+}
+let accountBudget=500,tracking
+async function follow(current){
+ tracking?.abort()
+ const controller=tracking=new AbortController()
+ try{
+  const stream=await fetch('/api/orders/'+current.order_id+'/events',{
+   headers:{Authorization:'Bearer '+token},signal:controller.signal})
+  if(!stream.ok)throw Error('Tracking unavailable. Type track for an update.')
+  let pending=''
+  for await(const chunk of stream.body.pipeThrough(new TextDecoderStream())){
+   pending+=chunk
+   const lines=pending.split('\n')
+   pending=lines.pop()
+   for(const line of lines){
+    if(!line.startsWith('data: ')||controller!==tracking)continue
+    const event=JSON.parse(line.slice(6))
+    if(event.status==='PLACED')continue
+    current.status=event.status
+    await say('Order '+current.order_id.slice(-5)+' · '+event.status.replaceAll('_',' ').toLowerCase())
+    feed.scrollTop=feed.scrollHeight
+   }
+  }
+ }catch(error){if(!controller.signal.aborted)el('status').textContent=error.message}
+}
+async function api(path,body,method='POST'){
+ const response=await fetch('/api/'+path,{method,headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(body)})
+ const result=await response.json()
+ if(!response.ok)throw Error(result.error?.fields?.map(f=>f.location.at(-1)+' '+f.message).join(', ')||result.error?.message||'Account unavailable')
+ return result
+}
+function showProfile(profile){
+ accountBudget=profile.budget
+ el('budgetText').textContent='Demo orders · ₹'+accountBudget+' default budget'
+ el('city').value=el('location').value=profile.city
+ el('diet').value=el('restriction').value=profile.diet
+ el('budget').value=profile.budget
+ el('allergies').value=profile.allergens.join(', ')
+ for(const k of ['label','lat','lng'])el(k).value=profile.address?.[k]??''
+}
+function readProfile(){
+ const address={}
+ for(const k of ['label','lat','lng']){
+  if(!el(k).value.trim())throw Error('Enter your address and coordinates for delivery.')
+  address[k]=k==='label'?el(k).value.trim():Number(el(k).value)
+ }
+ return {city:el('location').value,diet:el('restriction').value,budget:Number(el('budget').value),
+  allergens:el('allergies').value.split(',').map(a=>a.trim()).filter(Boolean),address}
+}
+async function activate(newToken,registered){
+ tracking?.abort()
+ token=newToken
+ quote=order=null
+ extra=false
+ basket=null
+ input.value=''
+ cart.replaceChildren()
+ el('address').textContent=''
+ while(feed.children.length>2)feed.lastChild.remove()
+ for(const id of ['city','diet','fresh'])el(id).hidden=registered
+ for(const id of ['credentials','authButtons'])el(id).hidden=registered
+ el('logout').hidden=!registered
+ el('saveProfile').hidden=!token
+ el('password').value=''
+ if(!token)return
+ showProfile(await api('profile',undefined,'GET'))
+ draw(await call('view_cart',{},true))
+
+}
+for(const [source,dest] of [['city','location'],['diet','restriction']]){
+ el(dest).replaceChildren(...Array.from(el(source).options,o=>o.cloneNode(true)))
+}
+el('settings').onclick=()=>{if(!busy)el('profileBox').showModal()}
+el('closeBox').onclick=()=>el('profileBox').close()
+function accountAction(id,action){
+ el(id).onclick=()=>run(async()=>{
+  el('feedback').textContent=''
+  try{
+   await action()
+   el('profileBox').close()
+  }catch(e){el('feedback').textContent=e.message}
+ })
+}
+for(const action of ['signup','login'])accountAction(action,async()=>{
+ const body={email:el('email').value.trim(),password:el('password').value}
+ if(action==='signup')body.profile=readProfile()
+ const result=await api('auth/'+action,body)
+ await activate(result.token,true)
+})
+accountAction('saveProfile',async()=>{
+ const profile=await api('profile',readProfile(),'PUT')
+ quote=null
+ showProfile(profile)
+ draw(await call('view_cart',{},true))
+
+})
+accountAction('logout',async()=>{
+ await api('auth/logout')
+ await activate(null,false)
+ showProfile({city:'Bengaluru',diet:'veg',allergens:[],budget:500})
+ await start()
+})
+async function start(){
+ const response=await fetch('/api/eval/token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({city:el('city').value,diet:el('diet').value})})
+ if(!response.ok){
+  el('profileBox').showModal()
+  throw Error('Sign up or log in to start.')
+ }
+ await activate((await response.json()).token,false)
+}
+el('saveProfile').hidden=el('logout').hidden=true
+el('fresh').onclick=()=>run(start)
+el('city').onchange=el('diet').onchange=()=>run(start)
+document.querySelector('#chatPane form').onsubmit=e=>{
+ e.preventDefault()
+ if(busy||!input.value.trim())return
+ const message=input.value
+ input.value=''
+ run(()=>chat(message))
+}
+for(const b of el('ideas').children)b.onclick=()=>run(()=>chat(b.textContent))
+setInterval(()=>{if(!busy&&token)run(async()=>{
+ const c=await call('view_cart',{},true)
+ if(c.version!==basket?.version){quote=null;draw(c)}
+})},5000)
+let toastTimer
+function notify(text){
+ el('toast').textContent=text
+ clearTimeout(toastTimer)
+ toastTimer=setTimeout(()=>el('toast').textContent='',3000)
+}
+const photos={
+ dosa:[5560763,'Dosa and chutneys','https://www.pexels.com/photo/a-pair-of-tosei-on-a-wooden-tray-with-banana-leaf-5560763/'],
+ idli:[4331490,'Idli with chutneys','https://www.pexels.com/photo/tasty-indian-dishes-with-spices-and-herbs-4331490/'],
+ rice:[7353393,'Biryani and accompaniments','https://www.pexels.com/photo/biryani-with-rice-7353393/'],
+ curry:[12737799,'Paneer curry','https://www.pexels.com/photo/close-up-of-a-creamy-indian-dish-in-a-bowl-12737799/'],
+ noodles:[4223919,'Asian noodles','https://www.pexels.com/photo/two-bowls-with-noodles-4223919/'],
+ dessert:[11887844,'Gulab jamun','https://www.pexels.com/photo/close-up-photo-of-gulab-jamun-11887844/'],
+ salad:[406152,'Fresh salad','https://www.pexels.com/photo/bowl-of-vegetable-salad-406152/']
+}
+function photoCategory(name='',cuisine=''){
+ const text=name.toLowerCase()
+ if(/idli|vada|upma/.test(text))return 'idli'
+ if(/dosa/.test(text))return 'dosa'
+ if(/biryani|rice|khichdi/.test(text))return 'rice'
+ if(/noodle|manchurian|schezwan|kung pao/.test(text))return 'noodles'
+ if(/jamun|custard|rasmalai|brownie|chikki/.test(text))return 'dessert'
+ if(/salad|sprouts|bowl/.test(text))return 'salad'
+ return {'South Indian':'dosa','Chinese':'noodles','Biryani':'rice','Desserts':'dessert','Healthy':'salad'}[cuisine]||'curry'
+}
+function foodPhoto(parent,name,cuisine,cls){
+ const [id,description]=photos[photoCategory(name,cuisine)]
+ const image=node(parent,'img','',cls)
+ image.alt=description+' · illustrative photo'
+ image.src='https://images.pexels.com/photos/'+id+'/pexels-photo-'+id+'.jpeg?auto=compress&cs=tinysrgb&w=700'
+ image.loading='lazy'
+ image.decoding='async'
+ image.referrerPolicy='no-referrer'
+ image.onerror=()=>{image.hidden=true;node(parent,'span','Photo unavailable','photo-fallback')}
+ return image
+}
+function recommendations(restaurants,constraints){
+ const dishes=restaurants.flatMap(r=>(r.options||[]).map(d=>({...d,restaurant:r.restaurant}))).slice(0,4)
+ if(!dishes.length)return
+ const group=node(feed,'div','','recommendations')
+ for(const dish of dishes){
+  const card=node(group,'div','','recommendation')
+  foodPhoto(card,dish.name,'','recommendation-photo')
+  const copy=node(card,'div','','recommendation-copy')
+  node(copy,'small',dish.restaurant)
+  node(copy,'h3',dish.name)
+  node(copy,'p','₹'+dish.price+' · ★ '+dish.rating+(dish.eta_minutes?' · '+dish.eta_minutes+' min':''))
+  node(copy,'small','Spice '+dish.spice_level+'/5 · '+dish.veg_type)
+  button(copy,'+ Add to cart',async()=>{
+   if(basket?.restaurant_id&&basket.restaurant_id!==dish.restaurant_id)throw Error('Your cart belongs to another restaurant. Remove its items before switching.')
+   await edit(dish,(basket?.items.find(i=>i.dish.id===dish.id)?.quantity||0)+1,constraints)
+   notify(dish.name+' added')
+  },'primary')
+ }
+}
+const credits=node(document.querySelector('aside'),'details','','photo-credits')
+node(credits,'summary','About food photos')
+node(credits,'p','Illustrative stock photography. Actual dishes and portions may vary.')
+for(const [id,label,url] of Object.values(photos)){
+ const link=node(credits,'a',label)
+ link.href=url;link.target='_blank';link.rel='noopener noreferrer'
+}
+run(start)
+</script>

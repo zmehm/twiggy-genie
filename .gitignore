@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+.env
+data/*.sqlite3*
+dist/
+*.egg-info/
+data/inspector/
+data/inspect-*.json
+data/*.log
+data/audit_browser.py
+data/streamcheck.py
+
+# Local test output and credentials
+data/
+*.zip
