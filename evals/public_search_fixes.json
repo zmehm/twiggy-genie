@@ -1,0 +1,31 @@
+{
+  "base_url": "https://twiggy-genie-6nco.onrender.com",
+  "backend_revision": "f6a356a",
+  "latest_live_revision": "ab067ee",
+  "verification_method": "Public browser UI with live Groq model",
+  "flows": [
+    {
+      "name": "Biryani recommendation relevance",
+      "passed": true,
+      "checks": [
+        "Bengaluru vegetarian biryani under 500: no unrelated cards, explicit unavailability question, cart empty",
+        "Hyderabad vegetarian biryani under 500: all four displayed cards are biryani"
+      ],
+      "positive_cards": ["Paneer Biryani (Special)", "Paneer Biryani (Regular)", "Veg Dum Biryani (Special)", "Paneer Biryani"]
+    },
+    {
+      "name": "Exact plain-dosa request",
+      "passed": true,
+      "checks": [
+        "Explicitly reported plain dosa unavailable in Bengaluru",
+        "Asked one question before trying a different dish",
+        "No Masala Dosa substitution, no cards or checkout preview, cart remained empty"
+      ]
+    }
+  ],
+  "local_tests_passed": 45,
+  "javascript_syntax_check": "passed",
+  "sample_intents_rerun": 0,
+  "original_scoring_ast_sha256": "4794fe8b4ea6269532a94b37b6b79584a8b1f4e844215daaf735f8b470024048",
+  "changes_to_original_scoring": false
+}

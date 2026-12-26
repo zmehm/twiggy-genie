@@ -54,7 +54,7 @@ Local tests cover fragmented native function arguments, streamed text, provider 
 
 Render built and deployed commit 29c3238 with the Dockerfile on its Free instance. The public app is https://twiggy-genie-6nco.onrender.com and MCP is available at /mcp with per-user bearer authentication. A real Groq browser request completed. The official MCP SDK smoke test passed checkout, confirmation rejection/replay checks, tracking, cancellation and cross-user isolation; see evals/public_mcp_smoke.json. Historical full-suite and targeted Groq scores remain unchanged. No full 40-intent rerun was performed for deployment.
 
-The public browser flow subsequently placed a ₹286 Masala Dosa order after explicit preview confirmation. The live cart cleared and chat received all four simulator updates through DELIVERED. Broad restaurant-name search and exact dish substitution remain quality limitations documented in README.md.
+The public browser flow subsequently placed a ₹286 Masala Dosa order after explicit preview confirmation. The live cart cleared and chat received all four simulator updates through DELIVERED. Later commits f6a356a and ab067ee fixed the reported recommendation relevance, plain-dosa substitution and background-polling submission issues. Both reported flows passed targeted public Groq browser checks; see evals/public_search_fixes.json. The original 40-intent scoring was not changed or rerun.
 
 Official references used for configuration:
 - https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
