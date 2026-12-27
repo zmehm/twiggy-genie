@@ -255,10 +255,20 @@ class Commerce:
         with self.db.connect(write=True) as conn:
             return self._place_order(conn, user_id, request)
 
-    def _place_order(self, conn, user_id, request):
+    def place_mcp_order(self, user_id: str, request: Place) -> OrderView:
+        """Eight-tool demo checkout: explicit preview approval completes placement.
+
+        Genie web checkout retains its separate simulated-payment flow. This is
+        server-side channel policy, not a model/tool argument that relaxes rules.
+        All quote, ownership, expiry, consent and high-value checks are shared.
+        """
+        with self.db.connect(write=True) as conn:
+            return self._place_order(conn, user_id, request, require_test_payment=False)
+
+    def _place_order(self, conn, user_id, request, *, require_test_payment=True):
         from .payments import payment_mode
         cart = self._checkout_quote(conn, user_id, request)
-        if payment_mode() == "test":
+        if payment_mode() == "test" and require_test_payment:
             payment = conn.execute("SELECT * FROM payments WHERE preview_id=? AND user_id=? AND status='PAID'", (request.confirmation_id,user_id)).fetchone()
             if not payment or payment["amount_paise"] != round(cart.total*100):
                 raise CommerceError("PAYMENT_REQUIRED", "Complete the test payment before placing this order", 409)

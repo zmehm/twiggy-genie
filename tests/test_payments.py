@@ -16,14 +16,11 @@ def checkout(client, headers, app, monkeypatch):
     return dish, approval, payment, urlsplit(payment['payment_url']).path
 
 
-def test_test_payment_gates_rest_mcp_and_atomically_places_once(client,headers,app,monkeypatch):
+def test_test_payment_gates_web_checkout_and_atomically_places_once(client,headers,app,monkeypatch):
     _,approval,payment,path = checkout(client,headers,app,monkeypatch)
     assert payment['mode']=='test' and payment['status']=='PENDING' and not payment['order_id']
     assert payment['qr_image'].startswith('data:image/svg+xml')
     assert client.post('/api/orders',headers=headers,json=approval).json()['error']['code']=='PAYMENT_REQUIRED'
-    result=client.post('/mcp',headers={**headers,'Accept':'application/json, text/event-stream'},json={
-        'jsonrpc':'2.0','id':1,'method':'tools/call','params':{'name':'place_order','arguments':approval}}).json()['result']
-    assert result['isError'] and 'PAYMENT_REQUIRED' in str(result)
     assert client.get('/api/cart',headers=headers).json()['items']
     page=client.get(path)
     assert 'No money will be charged' in page.text and 'PhonePe' in page.text and 'Google Pay' in page.text

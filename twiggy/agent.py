@@ -209,6 +209,7 @@ def install(app):
                         ("search_restaurants",Search),("get_menu",MenuRequest),("add_to_cart",CartChange),
                         ("track_order",OrderRequest)]}
                     verified_options = []
+                    edited_cart = False
                     for _ in range(7):
                         prompt = """Use the supplied native function for a commerce action, or reply naturally in plain text. Never output tool JSON as text.
 Tools and JSON schemas: """ + encode(schemas) + """
@@ -249,6 +250,8 @@ Conversation and current turn in order: """ + encode(context)
                                     yield {"text":message[start:start+80]}
                             history.append({"assistant":message})
                             del history[:-14]
+                            if edited_cart and cart['items']:
+                                yield {"preview":True}
                             return
                         action = json.loads(buffer.strip().removeprefix("```json").removesuffix("```"))
                         name = action["tool"]
@@ -277,6 +280,8 @@ Conversation and current turn in order: """ + encode(context)
                         yield {"calling":name,"args":args}
                         data = await tool(name,args)
                         if name == "add_to_cart":
+                            cart = data
+                            edited_cart = True
                             yield {"cart":data}
                             data.pop("address",None)
                         elif name == "search_restaurants":
@@ -304,16 +309,26 @@ Conversation and current turn in order: """ + encode(context)
                             history.append({"assistant": message})
                             yield {"text": message}
                             return
-                    yield {"error":"Tool limit reached. Please check the cart."}
+                    if edited_cart and cart['items']:
+                        yield {"preview":True}
+                    else:
+                        yield {"error":"Tool limit reached. Please check the cart."}
             except (ValueError, RuntimeError, httpx.HTTPError) as exc:
                 yield {"error":str(exc)[:350]}
             except Exception:
                 yield {"error":"Model connection failed. Please try again."}
 
         async def lines():
+            changed_nonempty_cart = False
+            preview_requested = False
             try:
                 async for event in stream():
+                    if 'cart' in event:
+                        changed_nonempty_cart = bool(event['cart']['items'])
+                    preview_requested = preview_requested or bool(event.get('preview'))
                     yield encode(event)+"\n"
+                if changed_nonempty_cart and not preview_requested:
+                    yield encode({'preview':True})+'\n'
             finally:
                 try:
                     with app.state.db.connect(write=True) as conn:

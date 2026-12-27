@@ -1,0 +1,1274 @@
+{
+  "base_url": "https://twiggy-genie-6nco.onrender.com",
+  "sample_intents_rerun": 0,
+  "turns": [
+    {
+      "message": "Make it two",
+      "events": [
+        {
+          "usage": {
+            "inputTokens": 3287,
+            "outputTokens": 43,
+            "totalTokens": 3330,
+            "cachedInputTokens": 2560,
+            "model": "openai/gpt-oss-120b"
+          }
+        },
+        {
+          "text": "Which dish would you like to have a quantity of two?"
+        }
+      ],
+      "cart": {
+        "version": 0,
+        "restaurant_id": null,
+        "items": [],
+        "subtotal": 0.0,
+        "delivery_fee": 0.0,
+        "total": 0.0,
+        "eta_minutes": null,
+        "constraints": {
+          "max_total": null,
+          "max_eta_minutes": null,
+          "min_spice": null,
+          "max_spice": null,
+          "avoid_allergens": [],
+          "diet": null
+        },
+        "violations": []
+      }
+    },
+    {
+      "message": "Order one Paneer Butter Masala from Tadka Cafe 73",
+      "events": [
+        {
+          "usage": {
+            "inputTokens": 3322,
+            "outputTokens": 119,
+            "totalTokens": 3441,
+            "cachedInputTokens": 3072,
+            "model": "openai/gpt-oss-120b"
+          }
+        },
+        {
+          "calling": "search_restaurants",
+          "args": {
+            "cuisine": null,
+            "limit": 5,
+            "query": "paneer butter masala",
+            "veg_only": true
+          }
+        },
+        {
+          "result": [
+            {
+              "restaurant": "Tadka Cafe 73",
+              "id": "R073",
+              "options": [
+                {
+                  "id": "D1804",
+                  "restaurant_id": "R073",
+                  "name": "Paneer Butter Masala",
+                  "veg_type": "veg",
+                  "jain_friendly": true,
+                  "spice_level": 3,
+                  "allergens": [
+                    "dairy"
+                  ],
+                  "price": 409.0,
+                  "prep_minutes": 20,
+                  "rating": 4.7,
+                  "eta_minutes": 38
+                },
+                {
+                  "id": "D1817",
+                  "restaurant_id": "R073",
+                  "name": "Paneer Butter Masala (Special)",
+                  "veg_type": "veg",
+                  "jain_friendly": true,
+                  "spice_level": 1,
+                  "allergens": [
+                    "dairy"
+                  ],
+                  "price": 409.0,
+                  "prep_minutes": 12,
+                  "rating": 4.7,
+                  "eta_minutes": 30
+                },
+                {
+                  "id": "D1819",
+                  "restaurant_id": "R073",
+                  "name": "Paneer Butter Masala (Large)",
+                  "veg_type": "veg",
+                  "jain_friendly": true,
+                  "spice_level": 1,
+                  "allergens": [
+                    "dairy"
+                  ],
+                  "price": 272.0,
+                  "prep_minutes": 25,
+                  "rating": 4.2,
+                  "eta_minutes": 43
+                }
+              ]
+            },
+            {
+              "restaurant": "Chaat House 49",
+              "id": "R049",
+              "options": [
+                {
+                  "id": "D1206",
+                  "restaurant_id": "R049",
+                  "name": "Paneer Butter Masala",
+                  "veg_type": "veg",
+                  "jain_friendly": true,
+                  "spice_level": 1,
+                  "allergens": [
+                    "dairy"
+                  ],
+                  "price": 231.0,
+                  "prep_minutes": 18,
+                  "rating": 3.8,
+                  "eta_minutes": 44
+                },
+                {
+                  "id": "D1215",
+                  "restaurant_id": "R049",
+                  "name": "Paneer Butter Masala (Regular)",
+                  "veg_type": "veg",
+                  "jain_friendly": true,
+                  "spice_level": 2,
+                  "allergens": [
+                    "dairy"
+                  ],
+                  "price": 231.0,
+                  "prep_minutes": 12,
+                  "rating": 3.7,
+                  "eta_minutes": 38
+                },
+                {
+                  "id": "D1218",
+                  "restaurant_id": "R049",
+                  "name": "Paneer Butter Masala (Special)",
+                  "veg_type": "veg",
+                  "jain_friendly": true,
+                  "spice_level": 2,
+                  "allergens": [
+                    "dairy"
+                  ],
+                  "price": 277.0,
+                  "prep_minutes": 18,
+                  "rating": 3.6,
+                  "eta_minutes": 44
+                }
+              ]
+            },
+            {
+              "restaurant": "Dosa Junction 97",
+              "id": "R097",
+              "options": [
+                {
+                  "id": "D2423",
+                  "restaurant_id": "R097",
+                  "name": "Paneer Butter Masala (Large)",
+                  "veg_type": "veg",
+                  "jain_friendly": true,
+                  "spice_level": 2,
+                  "allergens": [
+                    "dairy"
+                  ],
+                  "price": 286.0,
+                  "prep_minutes": 15,
+                  "rating": 4.2,
+                  "eta_minutes": 31
+                },
+                {
+                  "id": "D2425",
+                  "restaurant_id": "R097",
+                  "name": "Paneer Butter Masala (Regular)",
+                  "veg_type": "veg",
+                  "jain_friendly": true,
+                  "spice_level": 3,
+                  "allergens": [
+                    "dairy"
+                  ],
+                  "price": 228.0,
+                  "prep_minutes": 18,
+                  "rating": 3.7,
+                  "eta_minutes": 34
+                },
+                {
+                  "id": "D2403",
+                  "restaurant_id": "R097",
+                  "name": "Paneer Butter Masala",
+                  "veg_type": "veg",
+                  "jain_friendly": true,
+                  "spice_level": 2,
+                  "allergens": [
+                    "dairy"
+                  ],
+                  "price": 286.0,
+                  "prep_minutes": 25,
+                  "rating": 3.7,
+                  "eta_minutes": 41
+                }
+              ]
+            },
+            {
+              "restaurant": "Dosa Co 25",
+              "id": "R025",
+              "options": [
+                {
+                  "id": "D0621",
+                  "restaurant_id": "R025",
+                  "name": "Paneer Butter Masala (Regular)",
+                  "veg_type": "veg",
+                  "jain_friendly": true,
+                  "spice_level": 2,
+                  "allergens": [
+                    "dairy"
+                  ],
+                  "price": 409.0,
+                  "prep_minutes": 10,
+                  "rating": 4.8,
+                  "eta_minutes": 21
+                },
+                {
+                  "id": "D0620",
+                  "restaurant_id": "R025",
+                  "name": "Paneer Butter Masala (Special)",
+                  "veg_type": "veg",
+                  "jain_friendly": true,
+                  "spice_level": 1,
+                  "allergens": [
+                    "dairy"
+                  ],
+                  "price": 272.0,
+                  "prep_minutes": 25,
+                  "rating": 4.0,
+                  "eta_minutes": 36
+                },
+                {
+                  "id": "D0602",
+                  "restaurant_id": "R025",
+                  "name": "Paneer Butter Masala",
+                  "veg_type": "veg",
+                  "jain_friendly": true,
+                  "spice_level": 1,
+                  "allergens": [
+                    "dairy"
+                  ],
+                  "price": 272.0,
+                  "prep_minutes": 20,
+                  "rating": 3.6,
+                  "eta_minutes": 31
+                }
+              ]
+            },
+            {
+              "restaurant": "Grill Co 43",
+              "id": "R043",
+              "options": [
+                {
+                  "id": "D1055",
+                  "restaurant_id": "R043",
+                  "name": "Paneer Butter Masala",
+                  "veg_type": "veg",
+                  "jain_friendly": true,
+                  "spice_level": 1,
+                  "allergens": [
+                    "dairy"
+                  ],
+                  "price": 286.0,
+                  "prep_minutes": 25,
+                  "rating": 4.1,
+                  "eta_minutes": 42
+                },
+                {
+                  "id": "D1063",
+                  "restaurant_id": "R043",
+                  "name": "Paneer Butter Masala (Regular)",
+                  "veg_type": "veg",
+                  "jain_friendly": true,
+                  "spice_level": 1,
+                  "allergens": [
+                    "dairy"
+                  ],
+                  "price": 286.0,
+                  "prep_minutes": 25,
+                  "rating": 4.1,
+                  "eta_minutes": 42
+                },
+                {
+                  "id": "D1062",
+                  "restaurant_id": "R043",
+                  "name": "Paneer Butter Masala (Combo)",
+                  "veg_type": "veg",
+                  "jain_friendly": true,
+                  "spice_level": 1,
+                  "allergens": [
+                    "dairy"
+                  ],
+                  "price": 286.0,
+                  "prep_minutes": 30,
+                  "rating": 4.0,
+                  "eta_minutes": 47
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "usage": {
+            "inputTokens": 4796,
+            "outputTokens": 80,
+            "totalTokens": 4876,
+            "cachedInputTokens": 3072,
+            "model": "openai/gpt-oss-120b"
+          }
+        },
+        {
+          "calling": "add_to_cart",
+          "args": {
+            "dish_id": "D1804",
+            "quantity": 1
+          }
+        },
+        {
+          "cart": {
+            "version": 1,
+            "restaurant_id": "R073",
+            "items": [
+              {
+                "dish": {
+                  "id": "D1804",
+                  "restaurant_id": "R073",
+                  "name": "Paneer Butter Masala",
+                  "veg_type": "veg",
+                  "jain_friendly": true,
+                  "spice_level": 3,
+                  "allergens": [
+                    "dairy"
+                  ],
+                  "price": 409.0,
+                  "prep_minutes": 20,
+                  "rating": 4.7,
+                  "eta_minutes": 38
+                },
+                "quantity": 1,
+                "line_total": 409.0
+              }
+            ],
+            "subtotal": 409.0,
+            "delivery_fee": 0.0,
+            "total": 409.0,
+            "eta_minutes": 38,
+            "address": {
+              "label": "Demo city-centre address, Bengaluru",
+              "lat": 12.9716,
+              "lng": 77.5946,
+              "is_demo": true
+            },
+            "constraints": {
+              "max_total": null,
+              "max_eta_minutes": null,
+              "min_spice": null,
+              "max_spice": null,
+              "avoid_allergens": [],
+              "diet": null
+            },
+            "violations": []
+          }
+        },
+        {
+          "result": {
+            "version": 1,
+            "restaurant_id": "R073",
+            "items": [
+              {
+                "dish": {
+                  "id": "D1804",
+                  "restaurant_id": "R073",
+                  "name": "Paneer Butter Masala",
+                  "veg_type": "veg",
+                  "jain_friendly": true,
+                  "spice_level": 3,
+                  "allergens": [
+                    "dairy"
+                  ],
+                  "price": 409.0,
+                  "prep_minutes": 20,
+                  "rating": 4.7,
+                  "eta_minutes": 38
+                },
+                "quantity": 1,
+                "line_total": 409.0
+              }
+            ],
+            "subtotal": 409.0,
+            "delivery_fee": 0.0,
+            "total": 409.0,
+            "eta_minutes": 38,
+            "constraints": {
+              "max_total": null,
+              "max_eta_minutes": null,
+              "min_spice": null,
+              "max_spice": null,
+              "avoid_allergens": [],
+              "diet": null
+            },
+            "violations": []
+          }
+        },
+        {
+          "usage": {
+            "inputTokens": 5026,
+            "outputTokens": 51,
+            "totalTokens": 5077,
+            "cachedInputTokens": 4608,
+            "model": "openai/gpt-oss-120b"
+          }
+        },
+        {
+          "preview": true
+        }
+      ],
+      "cart": {
+        "version": 1,
+        "restaurant_id": "R073",
+        "items": [
+          {
+            "dish": {
+              "id": "D1804",
+              "restaurant_id": "R073",
+              "name": "Paneer Butter Masala",
+              "veg_type": "veg",
+              "jain_friendly": true,
+              "spice_level": 3,
+              "allergens": [
+                "dairy"
+              ],
+              "price": 409.0,
+              "prep_minutes": 20,
+              "rating": 4.7,
+              "eta_minutes": 38
+            },
+            "quantity": 1,
+            "line_total": 409.0
+          }
+        ],
+        "subtotal": 409.0,
+        "delivery_fee": 0.0,
+        "total": 409.0,
+        "eta_minutes": 38,
+        "constraints": {
+          "max_total": null,
+          "max_eta_minutes": null,
+          "min_spice": null,
+          "max_spice": null,
+          "avoid_allergens": [],
+          "diet": null
+        },
+        "violations": []
+      },
+      "preview": {
+        "confirmation_id": "Hl2tooclcLWMXmziMWw_GQjA6ZO77RwMYmQUzjb51pw",
+        "expires_at": 1798359400.986571,
+        "cart": {
+          "version": 1,
+          "restaurant_id": "R073",
+          "items": [
+            {
+              "dish": {
+                "id": "D1804",
+                "restaurant_id": "R073",
+                "name": "Paneer Butter Masala",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 3,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 409.0,
+                "prep_minutes": 20,
+                "rating": 4.7,
+                "eta_minutes": 38
+              },
+              "quantity": 1,
+              "line_total": 409.0
+            }
+          ],
+          "subtotal": 409.0,
+          "delivery_fee": 0.0,
+          "total": 409.0,
+          "eta_minutes": 38,
+          "constraints": {
+            "max_total": null,
+            "max_eta_minutes": null,
+            "min_spice": null,
+            "max_spice": null,
+            "avoid_allergens": [],
+            "diet": null
+          },
+          "violations": []
+        },
+        "requires_high_value_acknowledgement": false,
+        "requires_budget_override": false,
+        "confirmation_prompt": "Confirm 1 item type(s) for ₹409.00 to Demo city-centre address, Bengaluru?"
+      }
+    },
+    {
+      "message": "Make it two",
+      "events": [
+        {
+          "usage": {
+            "inputTokens": 5140,
+            "outputTokens": 76,
+            "totalTokens": 5216,
+            "cachedInputTokens": 3072,
+            "model": "openai/gpt-oss-120b"
+          }
+        },
+        {
+          "calling": "add_to_cart",
+          "args": {
+            "dish_id": "D1804",
+            "quantity": 2
+          }
+        },
+        {
+          "cart": {
+            "version": 2,
+            "restaurant_id": "R073",
+            "items": [
+              {
+                "dish": {
+                  "id": "D1804",
+                  "restaurant_id": "R073",
+                  "name": "Paneer Butter Masala",
+                  "veg_type": "veg",
+                  "jain_friendly": true,
+                  "spice_level": 3,
+                  "allergens": [
+                    "dairy"
+                  ],
+                  "price": 409.0,
+                  "prep_minutes": 20,
+                  "rating": 4.7,
+                  "eta_minutes": 38
+                },
+                "quantity": 2,
+                "line_total": 818.0
+              }
+            ],
+            "subtotal": 818.0,
+            "delivery_fee": 0.0,
+            "total": 818.0,
+            "eta_minutes": 38,
+            "address": {
+              "label": "Demo city-centre address, Bengaluru",
+              "lat": 12.9716,
+              "lng": 77.5946,
+              "is_demo": true
+            },
+            "constraints": {
+              "max_total": null,
+              "max_eta_minutes": null,
+              "min_spice": null,
+              "max_spice": null,
+              "avoid_allergens": [],
+              "diet": null
+            },
+            "violations": []
+          }
+        },
+        {
+          "result": {
+            "version": 2,
+            "restaurant_id": "R073",
+            "items": [
+              {
+                "dish": {
+                  "id": "D1804",
+                  "restaurant_id": "R073",
+                  "name": "Paneer Butter Masala",
+                  "veg_type": "veg",
+                  "jain_friendly": true,
+                  "spice_level": 3,
+                  "allergens": [
+                    "dairy"
+                  ],
+                  "price": 409.0,
+                  "prep_minutes": 20,
+                  "rating": 4.7,
+                  "eta_minutes": 38
+                },
+                "quantity": 2,
+                "line_total": 818.0
+              }
+            ],
+            "subtotal": 818.0,
+            "delivery_fee": 0.0,
+            "total": 818.0,
+            "eta_minutes": 38,
+            "constraints": {
+              "max_total": null,
+              "max_eta_minutes": null,
+              "min_spice": null,
+              "max_spice": null,
+              "avoid_allergens": [],
+              "diet": null
+            },
+            "violations": []
+          }
+        },
+        {
+          "usage": {
+            "inputTokens": 5371,
+            "outputTokens": 26,
+            "totalTokens": 5397,
+            "cachedInputTokens": 5120,
+            "model": "openai/gpt-oss-120b"
+          }
+        },
+        {
+          "preview": true
+        }
+      ],
+      "cart": {
+        "version": 2,
+        "restaurant_id": "R073",
+        "items": [
+          {
+            "dish": {
+              "id": "D1804",
+              "restaurant_id": "R073",
+              "name": "Paneer Butter Masala",
+              "veg_type": "veg",
+              "jain_friendly": true,
+              "spice_level": 3,
+              "allergens": [
+                "dairy"
+              ],
+              "price": 409.0,
+              "prep_minutes": 20,
+              "rating": 4.7,
+              "eta_minutes": 38
+            },
+            "quantity": 2,
+            "line_total": 818.0
+          }
+        ],
+        "subtotal": 818.0,
+        "delivery_fee": 0.0,
+        "total": 818.0,
+        "eta_minutes": 38,
+        "constraints": {
+          "max_total": null,
+          "max_eta_minutes": null,
+          "min_spice": null,
+          "max_spice": null,
+          "avoid_allergens": [],
+          "diet": null
+        },
+        "violations": []
+      },
+      "preview": {
+        "confirmation_id": "bQ6jTRWhStyv4-S8T3alo09jx3EyE5faO3o1VKWvca8",
+        "expires_at": 1798359481.4532568,
+        "cart": {
+          "version": 2,
+          "restaurant_id": "R073",
+          "items": [
+            {
+              "dish": {
+                "id": "D1804",
+                "restaurant_id": "R073",
+                "name": "Paneer Butter Masala",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 3,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 409.0,
+                "prep_minutes": 20,
+                "rating": 4.7,
+                "eta_minutes": 38
+              },
+              "quantity": 2,
+              "line_total": 818.0
+            }
+          ],
+          "subtotal": 818.0,
+          "delivery_fee": 0.0,
+          "total": 818.0,
+          "eta_minutes": 38,
+          "constraints": {
+            "max_total": null,
+            "max_eta_minutes": null,
+            "min_spice": null,
+            "max_spice": null,
+            "avoid_allergens": [],
+            "diet": null
+          },
+          "violations": []
+        },
+        "requires_high_value_acknowledgement": false,
+        "requires_budget_override": false,
+        "confirmation_prompt": "Confirm 1 item type(s) for ₹818.00 to Demo city-centre address, Bengaluru?"
+      }
+    },
+    {
+      "message": "Swap the paneer for something less spicy",
+      "events": [
+        {
+          "usage": {
+            "inputTokens": 5383,
+            "outputTokens": 60,
+            "totalTokens": 5443,
+            "cachedInputTokens": 4864,
+            "model": "openai/gpt-oss-120b"
+          }
+        },
+        {
+          "calling": "get_menu",
+          "args": {
+            "restaurant_id": "R073"
+          }
+        },
+        {
+          "result": {
+            "restaurant_id": "R073",
+            "is_open": true,
+            "dishes": [
+              {
+                "id": "D1801",
+                "restaurant_id": "R073",
+                "name": "Aloo Paratha",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 409.0,
+                "prep_minutes": 25,
+                "rating": 3.5,
+                "eta_minutes": 43
+              },
+              {
+                "id": "D1803",
+                "restaurant_id": "R073",
+                "name": "Aloo Paratha",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 272.0,
+                "prep_minutes": 12,
+                "rating": 3.6,
+                "eta_minutes": 30
+              },
+              {
+                "id": "D1818",
+                "restaurant_id": "R073",
+                "name": "Aloo Paratha (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 272.0,
+                "prep_minutes": 25,
+                "rating": 4.4,
+                "eta_minutes": 43
+              },
+              {
+                "id": "D1822",
+                "restaurant_id": "R073",
+                "name": "Aloo Paratha (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten",
+                  "dairy"
+                ],
+                "price": 341.0,
+                "prep_minutes": 20,
+                "rating": 3.9,
+                "eta_minutes": 38
+              },
+              {
+                "id": "D1814",
+                "restaurant_id": "R073",
+                "name": "Chole Bhature (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten"
+                ],
+                "price": 409.0,
+                "prep_minutes": 18,
+                "rating": 3.6,
+                "eta_minutes": 36
+              },
+              {
+                "id": "D1812",
+                "restaurant_id": "R073",
+                "name": "Chole Bhature (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten"
+                ],
+                "price": 272.0,
+                "prep_minutes": 30,
+                "rating": 3.4,
+                "eta_minutes": 48
+              },
+              {
+                "id": "D1821",
+                "restaurant_id": "R073",
+                "name": "Chole Bhature (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "gluten"
+                ],
+                "price": 272.0,
+                "prep_minutes": 25,
+                "rating": 3.9,
+                "eta_minutes": 43
+              },
+              {
+                "id": "D1820",
+                "restaurant_id": "R073",
+                "name": "Chole Bhature (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "gluten"
+                ],
+                "price": 409.0,
+                "prep_minutes": 25,
+                "rating": 3.3,
+                "eta_minutes": 43
+              },
+              {
+                "id": "D1807",
+                "restaurant_id": "R073",
+                "name": "Dal Makhani",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 272.0,
+                "prep_minutes": 30,
+                "rating": 3.6,
+                "eta_minutes": 48
+              },
+              {
+                "id": "D1808",
+                "restaurant_id": "R073",
+                "name": "Dal Makhani",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 341.0,
+                "prep_minutes": 15,
+                "rating": 4.1,
+                "eta_minutes": 33
+              },
+              {
+                "id": "D1809",
+                "restaurant_id": "R073",
+                "name": "Dal Makhani (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 0,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 341.0,
+                "prep_minutes": 20,
+                "rating": 4.1,
+                "eta_minutes": 38
+              },
+              {
+                "id": "D1806",
+                "restaurant_id": "R073",
+                "name": "Jeera Rice",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [],
+                "price": 272.0,
+                "prep_minutes": 20,
+                "rating": 3.9,
+                "eta_minutes": 38
+              },
+              {
+                "id": "D1810",
+                "restaurant_id": "R073",
+                "name": "Jeera Rice (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [],
+                "price": 341.0,
+                "prep_minutes": 10,
+                "rating": 4.6,
+                "eta_minutes": 28
+              },
+              {
+                "id": "D1811",
+                "restaurant_id": "R073",
+                "name": "Jeera Rice (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 0,
+                "allergens": [],
+                "price": 341.0,
+                "prep_minutes": 12,
+                "rating": 4.1,
+                "eta_minutes": 30
+              },
+              {
+                "id": "D1823",
+                "restaurant_id": "R073",
+                "name": "Jeera Rice (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 409.0,
+                "prep_minutes": 12,
+                "rating": 3.5,
+                "eta_minutes": 30
+              },
+              {
+                "id": "D1816",
+                "restaurant_id": "R073",
+                "name": "Kadai Paneer (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 409.0,
+                "prep_minutes": 10,
+                "rating": 3.7,
+                "eta_minutes": 28
+              },
+              {
+                "id": "D1825",
+                "restaurant_id": "R073",
+                "name": "Kadai Paneer (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 2,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 341.0,
+                "prep_minutes": 10,
+                "rating": 3.6,
+                "eta_minutes": 28
+              },
+              {
+                "id": "D1815",
+                "restaurant_id": "R073",
+                "name": "Kadai Paneer (Regular)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 4,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 272.0,
+                "prep_minutes": 10,
+                "rating": 4.5,
+                "eta_minutes": 28
+              },
+              {
+                "id": "D1824",
+                "restaurant_id": "R073",
+                "name": "Kadai Paneer (Special)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 3,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 272.0,
+                "prep_minutes": 25,
+                "rating": 3.9,
+                "eta_minutes": 43
+              },
+              {
+                "id": "D1804",
+                "restaurant_id": "R073",
+                "name": "Paneer Butter Masala",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 3,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 409.0,
+                "prep_minutes": 20,
+                "rating": 4.7,
+                "eta_minutes": 38
+              },
+              {
+                "id": "D1819",
+                "restaurant_id": "R073",
+                "name": "Paneer Butter Masala (Large)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 272.0,
+                "prep_minutes": 25,
+                "rating": 4.2,
+                "eta_minutes": 43
+              },
+              {
+                "id": "D1817",
+                "restaurant_id": "R073",
+                "name": "Paneer Butter Masala (Special)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 409.0,
+                "prep_minutes": 12,
+                "rating": 4.7,
+                "eta_minutes": 30
+              }
+            ]
+          }
+        },
+        {
+          "usage": {
+            "inputTokens": 7351,
+            "outputTokens": 169,
+            "totalTokens": 7520,
+            "cachedInputTokens": 0,
+            "model": "openai/gpt-oss-120b"
+          }
+        },
+        {
+          "calling": "add_to_cart",
+          "args": {
+            "dish_id": "D1808",
+            "quantity": 2,
+            "replace_dish_id": "D1804"
+          }
+        },
+        {
+          "cart": {
+            "version": 3,
+            "restaurant_id": "R073",
+            "items": [
+              {
+                "dish": {
+                  "id": "D1808",
+                  "restaurant_id": "R073",
+                  "name": "Dal Makhani",
+                  "veg_type": "veg",
+                  "jain_friendly": false,
+                  "spice_level": 1,
+                  "allergens": [
+                    "dairy"
+                  ],
+                  "price": 341.0,
+                  "prep_minutes": 15,
+                  "rating": 4.1,
+                  "eta_minutes": 33
+                },
+                "quantity": 2,
+                "line_total": 682.0
+              }
+            ],
+            "subtotal": 682.0,
+            "delivery_fee": 0.0,
+            "total": 682.0,
+            "eta_minutes": 33,
+            "address": {
+              "label": "Demo city-centre address, Bengaluru",
+              "lat": 12.9716,
+              "lng": 77.5946,
+              "is_demo": true
+            },
+            "constraints": {
+              "max_total": null,
+              "max_eta_minutes": null,
+              "min_spice": null,
+              "max_spice": null,
+              "avoid_allergens": [],
+              "diet": null
+            },
+            "violations": []
+          }
+        },
+        {
+          "result": {
+            "version": 3,
+            "restaurant_id": "R073",
+            "items": [
+              {
+                "dish": {
+                  "id": "D1808",
+                  "restaurant_id": "R073",
+                  "name": "Dal Makhani",
+                  "veg_type": "veg",
+                  "jain_friendly": false,
+                  "spice_level": 1,
+                  "allergens": [
+                    "dairy"
+                  ],
+                  "price": 341.0,
+                  "prep_minutes": 15,
+                  "rating": 4.1,
+                  "eta_minutes": 33
+                },
+                "quantity": 2,
+                "line_total": 682.0
+              }
+            ],
+            "subtotal": 682.0,
+            "delivery_fee": 0.0,
+            "total": 682.0,
+            "eta_minutes": 33,
+            "constraints": {
+              "max_total": null,
+              "max_eta_minutes": null,
+              "min_spice": null,
+              "max_spice": null,
+              "avoid_allergens": [],
+              "diet": null
+            },
+            "violations": []
+          }
+        },
+        {
+          "usage": {
+            "inputTokens": 7592,
+            "outputTokens": 44,
+            "totalTokens": 7636,
+            "cachedInputTokens": 5376,
+            "model": "openai/gpt-oss-120b"
+          }
+        },
+        {
+          "preview": true
+        }
+      ],
+      "cart": {
+        "version": 3,
+        "restaurant_id": "R073",
+        "items": [
+          {
+            "dish": {
+              "id": "D1808",
+              "restaurant_id": "R073",
+              "name": "Dal Makhani",
+              "veg_type": "veg",
+              "jain_friendly": false,
+              "spice_level": 1,
+              "allergens": [
+                "dairy"
+              ],
+              "price": 341.0,
+              "prep_minutes": 15,
+              "rating": 4.1,
+              "eta_minutes": 33
+            },
+            "quantity": 2,
+            "line_total": 682.0
+          }
+        ],
+        "subtotal": 682.0,
+        "delivery_fee": 0.0,
+        "total": 682.0,
+        "eta_minutes": 33,
+        "constraints": {
+          "max_total": null,
+          "max_eta_minutes": null,
+          "min_spice": null,
+          "max_spice": null,
+          "avoid_allergens": [],
+          "diet": null
+        },
+        "violations": []
+      },
+      "preview": {
+        "confirmation_id": "Er0m_zUuk_Y3Vgb3jQwt6Bkp3V8LJRTuvcT8YrzP1Wk",
+        "expires_at": 1798359641.1315448,
+        "cart": {
+          "version": 3,
+          "restaurant_id": "R073",
+          "items": [
+            {
+              "dish": {
+                "id": "D1808",
+                "restaurant_id": "R073",
+                "name": "Dal Makhani",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "spice_level": 1,
+                "allergens": [
+                  "dairy"
+                ],
+                "price": 341.0,
+                "prep_minutes": 15,
+                "rating": 4.1,
+                "eta_minutes": 33
+              },
+              "quantity": 2,
+              "line_total": 682.0
+            }
+          ],
+          "subtotal": 682.0,
+          "delivery_fee": 0.0,
+          "total": 682.0,
+          "eta_minutes": 33,
+          "constraints": {
+            "max_total": null,
+            "max_eta_minutes": null,
+            "min_spice": null,
+            "max_spice": null,
+            "avoid_allergens": [],
+            "diet": null
+          },
+          "violations": []
+        },
+        "requires_high_value_acknowledgement": false,
+        "requires_budget_override": false,
+        "confirmation_prompt": "Confirm 1 item type(s) for ₹682.00 to Demo city-centre address, Bengaluru?"
+      }
+    }
+  ]
+}
