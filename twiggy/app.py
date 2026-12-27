@@ -215,6 +215,8 @@ def create_app(db_path: str | None = None, simulator: bool = True) -> FastAPI:
     def cancel(order_id: str,user_id=Depends(user)):
         return commerce.cancel_order(user_id,order_id)
 
+    @app.get("/login", include_in_schema=False)
+    @app.get("/signup", include_in_schema=False)
     @app.get("/", include_in_schema=False)
     def genie():
         from pathlib import Path

@@ -96,8 +96,8 @@ aside{width:310px;flex-shrink:0}
 <label>Optional spending preference (₹)<input type="number" id="budget" min="1" placeholder="No limit — leave blank"></label>
 <label>Allergens, comma separated<input id="allergies" placeholder="peanut, dairy"></label>
 <label>Delivery address<input id="label"></label>
-<label>Latitude<input type="number" step="any" id="lat"></label>
-<label>Longitude<input type="number" step="any" id="lng"></label>
+<input type="hidden" id="lat">
+<input type="hidden" id="lng">
 </fieldset>
 <p id="feedback" role="alert"></p>
 <button id="saveProfile" class="primary">Save profile</button>
@@ -346,6 +346,7 @@ function readProfile(){
 async function activate(newToken,registered){
  tracking?.abort()
  token=newToken
+ if(registered&&newToken)sessionStorage.setItem('twiggy_account',newToken)
  quote=order=pendingPayment=null
  extra=false
  basket=null
@@ -378,10 +379,12 @@ function accountAction(id,action){
  })
 }
 for(const action of ['signup','login'])accountAction(action,async()=>{
+ if(!['/login','/signup'].includes(location.pathname)){location.href='/'+action;return}
  const body={email:el('email').value.trim(),password:el('password').value}
  if(action==='signup')body.profile=readProfile()
  const result=await api('auth/'+action,body)
  await activate(result.token,true)
+ location.href='/'
 })
 accountAction('saveProfile',async()=>{
  const profile=await api('profile',readProfile(),'PUT')
@@ -392,6 +395,7 @@ accountAction('saveProfile',async()=>{
 })
 accountAction('logout',async()=>{
  await api('auth/logout')
+ sessionStorage.removeItem('twiggy_account')
  await activate(null,false)
  showProfile({city:'Bengaluru',diet:'veg',allergens:[],budget:null})
  await start()
@@ -472,9 +476,39 @@ node(credits,'p','Illustrative stock photography. Actual dishes and portions may
 const photoCreditsLink=node(credits,'a','View all photos, sources & licences')
 photoCreditsLink.href='/food-photos';photoCreditsLink.target='_blank';photoCreditsLink.rel='noopener noreferrer'
 run(async()=>{
+ const authPage=['/login','/signup'].includes(location.pathname)
+ if(authPage){
+  const signup=location.pathname==='/signup'
+  document.title=(signup?'Sign up':'Log in')+' · Genie'
+  document.querySelector('main').hidden=true
+  el('account').hidden=true
+  const box=el('profileBox')
+  box.style.cssText='position:relative;inset:auto;margin:48px auto;width:min(440px,90%);max-height:none'
+  box.querySelector('h2').textContent=signup?'Create your Genie account':'Welcome back'
+  el('prefs').hidden=!signup
+  el('saveProfile').hidden=el('logout').hidden=true
+  el('closeBox').textContent='Back to Genie'
+  el('closeBox').onclick=()=>location.href='/'
+  el('location').value='Bengaluru'
+  el('label').value='City-centre delivery address, Bengaluru'
+  el('lat').value='12.9716';el('lng').value='77.5946'
+  el('location').onchange=()=>{
+   const centres={Bengaluru:[12.9716,77.5946],Mumbai:[19.076,72.8777],Delhi:[28.6139,77.209],Hyderabad:[17.385,78.4867],Chennai:[13.0827,80.2707],Pune:[18.5204,73.8567]}
+   const point=centres[el('location').value]
+   el('lat').value=point[0];el('lng').value=point[1]
+   el('label').value='City-centre delivery address, '+el('location').value
+  }
+  const other=signup?'login':'signup'
+  el(other).onclick=()=>location.href='/'+other
+  box.show()
+  return
+ }
  const response=await fetch('/food-photos.json')
  if(!response.ok)throw Error('Food photos could not load. Refresh to try again.')
  photos=await response.json()
- await start()
+ const saved=sessionStorage.getItem('twiggy_account')
+ if(saved){
+  try{await activate(saved,true)}catch{sessionStorage.removeItem('twiggy_account');await start()}
+ }else await start()
 })
 </script>
