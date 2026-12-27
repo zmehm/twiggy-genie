@@ -100,6 +100,12 @@ aside{width:310px;flex-shrink:0}
 .auth-page #prefs input,.auth-page #prefs select{box-sizing:border-box;width:100%;font-size:15px;padding:12px;margin-top:5px}
 .auth-page #feedback:empty{display:none}.auth-page #feedback{color:#b52c24;background:#fff0ed;padding:12px;border-radius:8px}
 .auth-page #closeBox{border:0;background:transparent;color:#757b70;width:100%;margin-top:12px;font-size:13px}
+.auth-page #profileBox{border-radius:24px!important}
+.auth-page .signup-preferences{background:#faf8f5;border:1px solid #eee6df;border-radius:16px;padding:20px;margin:8px 0 24px}
+.auth-page .signup-preferences h3{font-size:17px;margin:0 0 4px}
+.auth-page .signup-preferences>p{font-size:13px;color:#72766e;margin:0 0 14px}
+.auth-page .signup-preferences #prefs{padding:0;gap:12px}
+.auth-page #authButtons .primary{font-weight:650;border-radius:12px;box-shadow:0 4px 12px #d6532e20}
 @media(max-width:600px){.auth-page #profileBox{padding:24px!important;margin:20px auto!important;width:calc(100% - 24px)!important;max-height:none!important}}
 </style>
 <header><strong>✦ Genie</strong><small>by Twiggy</small><div id="account"><select id="city" aria-label="City"></select> <select id="diet" aria-label="Diet"><option value="veg">Vegetarian</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option><option value="nonveg">Non-veg</option></select> <button id="fresh">New demo</button><a class="auth-link" href="/login">Log in</a><a class="auth-link" href="/signup">Sign up</a><button id="settings">Profile</button></div></header>
@@ -567,11 +573,15 @@ run(async()=>{
   box.querySelector('h2').after(subtitle)
   subtitle.className='auth-subtitle'
   if(signup){
-   const details=document.createElement('details')
-   const summary=document.createElement('summary');summary.textContent='Your food & delivery preferences'
-   details.append(summary);el('prefs').before(details);details.append(el('prefs'));details.open=true
+   const preferences=document.createElement('div')
+   preferences.className='signup-preferences'
+   node(preferences,'h3','Food & delivery preferences')
+   node(preferences,'p','Set up your delivery and food preferences. You can change them later.')
+   el('credentials').after(preferences)
+   preferences.append(el('prefs'))
+   preferences.after(el('feedback'),el('authButtons'),el('authSwitch'))
   }
-  el('authSwitch').before(el('authButtons'))
+  if(!signup)el('authSwitch').before(el('authButtons'))
   for(const field of [el('email'),el('password')])field.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();el('login').click()}})
   return
  }
