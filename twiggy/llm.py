@@ -72,6 +72,29 @@ async def provider_stream(client, config, payload):
         await asyncio.sleep(delay)
 
 async def generate(prompt, usage, schemas):
+    # Buffer each model action until its stream completes. A retry cannot expose
+    # partial prose or execute a duplicate commerce tool.
+    for attempt in range(3):
+        attempt_usage = {}
+        try:
+            chunks = [chunk async for chunk in _generate_once(prompt, attempt_usage, schemas)]
+        except (httpx.TransportError, RuntimeError) as exc:
+            retryable = isinstance(exc, httpx.TransportError) or any(
+                marker in str(exc) for marker in (
+                    "streaming error", "response was interrupted", "returned no response",
+                    "HTTP 500", "HTTP 502", "HTTP 503", "HTTP 504"))
+            if attempt == 2 or not retryable:
+                raise
+            await asyncio.sleep(2 ** attempt)
+            continue
+        usage.update(attempt_usage)
+        usage["providerAttempts"] = attempt + 1
+        for chunk in chunks:
+            yield chunk
+        return
+
+
+async def _generate_once(prompt, usage, schemas):
     config = settings()
     if not config["key"]:
         raise RuntimeError("Chat model is not configured. Set LLM_API_KEY on the server.")
