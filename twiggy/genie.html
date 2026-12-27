@@ -381,10 +381,11 @@ function accountAction(id,action){
  })
 }
 for(const action of ['signup','login'])accountAction(action,async()=>{
+ const isSignup=location.pathname==='/signup'
  if(!['/login','/signup'].includes(location.pathname)){location.href='/'+action;return}
  const body={email:el('email').value.trim(),password:el('password').value}
- if(action==='signup')body.profile=readProfile()
- const result=await api('auth/'+action,body)
+ if(isSignup)body.profile=readProfile()
+ const result=await api('auth/'+(isSignup?'signup':'login'),body)
  await activate(result.token,true)
  location.href='/'
 })
