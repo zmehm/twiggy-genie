@@ -85,10 +85,27 @@ aside{width:310px;flex-shrink:0}
 @media(max-width:700px){main{flex-direction:column;padding:12px;gap:16px}#chatPane{width:100%;height:76dvh;padding:14px}aside{width:100%}#chatPane h1{font-size:30px}.recommendation-photo{height:110px}.recommendation-copy{padding:10px}.recommendations{gap:8px}#feed article{max-width:95%}}
 [hidden]{display:none!important}.tool-progress{font-size:12px;color:#778172;margin:10px 0}.photo-fallback{background:#f3eee5;color:#8d8170;min-height:145px;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
 </style>
+<style>
+.auth-page{background:radial-gradient(ellipse at top left,#ffe9dd,transparent 55%),#faf8f5;min-height:100vh}
+.auth-page header{background:transparent;border:0}
+.auth-page #profileBox{box-sizing:border-box;overflow:auto;background:#fff;border:1px solid #eee5df}
+.auth-page .auth-subtitle{color:#777;line-height:1.6;margin:-10px 0 24px}
+.auth-page #credentials input:focus{outline:3px solid #ffe1d3;border-color:#d95532!important}
+.auth-page #showPassword{justify-self:end;border:0;background:transparent;color:#c24b2c;font-size:13px;padding:0 0 8px}
+.auth-page #passwordHint{font-size:12px;line-height:1.5;color:#777;margin-bottom:18px}
+.auth-page details{margin:14px 0 22px;border:1px solid #ece6e0;border-radius:12px;padding:15px}
+.auth-page summary{cursor:pointer;font-weight:600;color:#40463d}
+.auth-page #prefs{border:0;padding:12px 0 0;margin:0;display:grid;gap:10px}
+.auth-page #prefs label{font-size:13px;color:#667060}
+.auth-page #prefs input,.auth-page #prefs select{box-sizing:border-box;width:100%;font-size:15px;padding:12px;margin-top:5px}
+.auth-page #feedback:empty{display:none}.auth-page #feedback{color:#b52c24;background:#fff0ed;padding:12px;border-radius:8px}
+.auth-page #closeBox{border:0;background:transparent;color:#757b70;width:100%;margin-top:12px;font-size:13px}
+@media(max-width:600px){.auth-page #profileBox{padding:24px!important;margin:20px auto!important;width:calc(100% - 24px)!important;max-height:none!important}}
+</style>
 <header><strong>✦ Genie</strong><small>by Twiggy</small><div id="account"><select id="city" aria-label="City"></select> <select id="diet" aria-label="Diet"><option value="veg">Vegetarian</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option><option value="nonveg">Non-veg</option></select> <button id="fresh">New demo</button><a class="auth-link" href="/login">Log in</a><a class="auth-link" href="/signup">Sign up</a><button id="settings">Profile</button></div></header>
 <dialog id="profileBox">
 <h2>Account & delivery</h2>
-<label id="credentials">Email<input type="email" id="email" autocomplete="username">Password<input id="password" type="password" autocomplete="current-password"></label>
+<div id="credentials"><label for="email">Email address</label><input type="email" id="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><button type="button" id="showPassword">Show password</button><small id="passwordHint"></small></div>
 <div id="authButtons"><button id="login">Log in</button> <button id="signup">Sign up</button></div>
 <p id="authSwitch"></p>
 <fieldset id="prefs">
@@ -106,6 +123,8 @@ aside{width:310px;flex-shrink:0}
 <button id="closeBox">Close</button>
 </dialog>
 <div id="toast" role="status"></div>
+<nav id="filterBar" aria-label="Food filters" style="padding:12px 24px;display:flex;gap:10px;flex-wrap:wrap"><button id="openFilters">☷ Filters</button><div id="filterChips" style="display:flex;gap:8px;flex-wrap:wrap"></div></nav>
+<dialog id="filterBox"><h2>Food preferences</h2><p>These preferences apply to your recommendations and cart.</p><div id="filterFields"></div><p id="filterFeedback" role="status"></p><button id="applyFilters" class="primary">Apply filters</button><button id="closeFilters">Close</button></dialog>
 <main><section id="chatPane"><div id="feed" aria-live="polite"><h1>What are you<br>craving today?</h1><div id="ideas"><button>Spicy food under ₹300</button><button>Show me dosa</button><button>Find a light lunch</button></div></div><form><input id="prompt" aria-label="Message Genie" placeholder="Ask Genie for a dish or a cart edit…" required autocomplete="off"><button class="primary">Send ↑</button></form></section>
 <aside><h2>Your cart</h2><small id="address"></small><div id="cart"></div><p id="status"></p><small><span id="budgetText"></span></small></aside></main>
 <script>
@@ -327,6 +346,10 @@ async function api(path,body,method='POST'){
  return result
 }
 function showProfile(profile){
+ el('filterChips').replaceChildren()
+ const labels=[{veg:'Vegetarian',jain:'Jain',eggetarian:'Eggetarian',nonveg:'All diets'}[profile.diet],...profile.allergens.map(a=>'Avoid '+a)]
+ if(profile.budget!=null)labels.push('Preference ₹'+profile.budget)
+ for(const label of labels){const chip=node(el('filterChips'),'button',label);chip.onclick=()=>el('filterBox').showModal()}
  accountBudget=profile.budget
  el('budgetText').textContent=accountBudget==null?'Demo checkout · No spending limit':'Demo checkout · ₹'+accountBudget+' spending preference'
  el('city').value=el('location').value=profile.city
@@ -347,7 +370,9 @@ function readProfile(){
 async function activate(newToken,registered){
  tracking?.abort()
  token=newToken
- if(registered&&newToken)sessionStorage.setItem('twiggy_account',newToken)
+ if(newToken){sessionStorage.setItem('twiggy_account',newToken);sessionStorage.setItem('twiggy_registered',String(registered))}
+ el('settings').hidden=!newToken
+ document.querySelectorAll('.auth-link').forEach(link=>link.hidden=registered)
  quote=order=pendingPayment=null
  extra=false
  basket=null
@@ -368,7 +393,7 @@ async function activate(newToken,registered){
 for(const [source,dest] of [['city','location'],['diet','restriction']]){
  el(dest).replaceChildren(...Array.from(el(source).options,o=>o.cloneNode(true)))
 }
-el('settings').onclick=()=>{if(!busy)el('profileBox').showModal()}
+el('settings').onclick=()=>{if(!busy){el('profileBox').querySelector('h2').textContent='Delivery address';el('credentials').hidden=el('authButtons').hidden=true;el('profileBox').showModal()}}
 if(!token)el('settings').hidden=true
 el('closeBox').onclick=()=>el('profileBox').close()
 function accountAction(id,action){
@@ -376,7 +401,7 @@ function accountAction(id,action){
   el('feedback').textContent=''
   try{
    await action()
-   el('profileBox').close()
+   if(id!=='saveProfile')el('profileBox').close()
   }catch(e){el('feedback').textContent=e.message}
  })
 }
@@ -384,6 +409,7 @@ for(const action of ['signup','login'])accountAction(action,async()=>{
  const isSignup=location.pathname==='/signup'
  if(!['/login','/signup'].includes(location.pathname)){location.href='/'+action;return}
  const body={email:el('email').value.trim(),password:el('password').value}
+ if(!el('email').reportValidity()||!el('password').reportValidity())return
  if(isSignup)body.profile=readProfile()
  const result=await api('auth/'+(isSignup?'signup':'login'),body)
  await activate(result.token,true)
@@ -394,7 +420,15 @@ accountAction('saveProfile',async()=>{
  quote=null
  showProfile(profile)
  draw(await call('view_cart',{},true))
+ el('feedback').textContent='Address saved.'
 
+})
+el('openFilters').onclick=()=>{if(!busy)el('filterBox').showModal()}
+el('closeFilters').onclick=()=>el('filterBox').close()
+el('applyFilters').onclick=()=>run(async()=>{
+ el('filterFeedback').textContent='Saving…'
+ try{const profile=await api('profile',readProfile(),'PUT');quote=null;showProfile(profile);draw(await call('view_cart',{},true));el('filterFeedback').textContent='Filters saved. Your next search will use these preferences.'}
+ catch(error){el('filterFeedback').textContent=error.message}
 })
 accountAction('logout',async()=>{
  await api('auth/logout')
@@ -481,6 +515,7 @@ photoCreditsLink.href='/food-photos';photoCreditsLink.target='_blank';photoCredi
 run(async()=>{
  const authPage=['/login','/signup'].includes(location.pathname)
  if(authPage){
+  el('filterBar').hidden=true
   const signup=location.pathname==='/signup'
   document.title=(signup?'Sign up':'Log in')+' · Genie'
   document.querySelector('main').hidden=true
@@ -493,6 +528,16 @@ run(async()=>{
   el('email').placeholder='Email address'
   el('password').placeholder='Password'
   el('password').autocomplete=signup?'new-password':'current-password'
+  document.body.classList.add('auth-page')
+  el('passwordHint').textContent=signup?'Use 12–128 characters to protect your account.':'Use the password you chose when creating your account.'
+  el('password').maxLength=128
+  if(signup)el('password').minLength=12
+  el('showPassword').onclick=()=>{
+   const visible=el('password').type==='password'
+   el('password').type=visible?'text':'password'
+   el('showPassword').textContent=visible?'Hide password':'Show password'
+   el('showPassword').setAttribute('aria-pressed',String(visible))
+  }
   el('login').textContent=signup?'Create account':'Log in'
   el('signup').hidden=true
   el('authSwitch').innerHTML=signup?'Already have an account? <a href="/login">Log in</a>':'New to Genie? <a href="/signup">Create account</a>'
@@ -518,15 +563,27 @@ run(async()=>{
    el('label').value='City-centre delivery address, '+el('location').value
   }
   const other=signup?'login':'signup'
-  box.show()
+  const subtitle=node(document.createElement('div'),'p',signup?'Tell Genie what you love. We’ll keep your food preferences with your account.':'Your next good meal is a conversation away.')
+  box.querySelector('h2').after(subtitle)
+  subtitle.className='auth-subtitle'
+  if(signup){
+   const details=document.createElement('details')
+   const summary=document.createElement('summary');summary.textContent='Your food & delivery preferences'
+   details.append(summary);el('prefs').before(details);details.append(el('prefs'));details.open=true
+  }
+  el('authSwitch').before(el('authButtons'))
+  for(const field of [el('email'),el('password')])field.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();el('login').click()}})
   return
  }
+ for(const id of ['restriction','budget','allergies'])el('filterFields').append(el(id).closest('label'))
+ el('diet').hidden=true
+ el('saveProfile').textContent='Save address'
  const response=await fetch('/food-photos.json')
  if(!response.ok)throw Error('Food photos could not load. Refresh to try again.')
  photos=await response.json()
  const saved=sessionStorage.getItem('twiggy_account')
  if(saved){
-  try{await activate(saved,true)}catch{sessionStorage.removeItem('twiggy_account');await start()}
+  try{await activate(saved,sessionStorage.getItem('twiggy_registered')!=='false')}catch(error){el('status').textContent='Could not restore your account. Refresh to try again.';throw error}
  }else await start()
 })
 </script>
