@@ -67,6 +67,11 @@ def dinner_discovery(message):
                 re.search(r"\b(show|options|suggest|recommend|ideas)\b", message, re.I))
 
 
+def browse_request(message):
+    """Discovery never grants permission to mutate a cart, even in a mixed request."""
+    return bool(re.search(r"\b(show|options|suggest|recommend|browse|ideas)\b|\bwhat\s+(?:do|can|types?|kinds?)\b", message, re.I))
+
+
 def dinner_options(restaurants):
     """Rank catalogue main courses for broad dinner discovery, before showing cards."""
     mains = r"\b(biryani|rice|pulao|noodles|pasta|pizza|thali|dal|rajma|chole|curry|masala|roti|naan|paratha)\b"
@@ -255,6 +260,12 @@ Conversation and current turn in order: """ + encode(context)
                             return
                         action = json.loads(buffer.strip().removeprefix("```json").removesuffix("```"))
                         name = action["tool"]
+                        if browse_request(body.message) and name in {"add_to_cart", "preview_order"}:
+                            message = (recommendation_text(verified_options) if verified_options else
+                                       "Which food would you like to see options for?")
+                            history.append({"assistant":message})
+                            yield {"text":message}
+                            return
                         if name == "preview_order":
                             yield {"preview":True}
                             return
@@ -304,7 +315,7 @@ Conversation and current turn in order: """ + encode(context)
                         record = {**action,"result":data}
                         context.append(record)
                         history.append(record)
-                        if name == "search_restaurants" and data and (preference_request(body.message) or dinner_discovery(body.message)):
+                        if name == "search_restaurants" and data and (browse_request(body.message) or preference_request(body.message) or dinner_discovery(body.message)):
                             message = recommendation_text(data)
                             history.append({"assistant": message})
                             yield {"text": message}
