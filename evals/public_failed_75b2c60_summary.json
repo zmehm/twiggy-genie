@@ -1,0 +1,36 @@
+{
+  "cases": 9,
+  "passed": 5,
+  "success_percent": 55.56,
+  "failed_ids": [
+    5,
+    15,
+    29,
+    36
+  ],
+  "errors": [
+    15,
+    29,
+    36
+  ],
+  "violations": {},
+  "mean_tool_calls": 1.7777777777777777,
+  "tools": {
+    "view_cart": 9,
+    "search_restaurants": 5,
+    "add_to_cart": 1,
+    "preview_order": 1
+  },
+  "timed_cases": 9,
+  "mean_seconds": 44.29,
+  "median_seconds": 28.475,
+  "p95_seconds": 107.883,
+  "usage": {
+    "inputTokens": 39425,
+    "outputTokens": 918,
+    "totalTokens": 40343,
+    "cachedInputTokens": 18944
+  },
+  "estimated_cost_usd": null,
+  "billed_cost": null
+}

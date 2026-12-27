@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "revision": "654dffd",
+  "checks": [
+    "mixed-case whitespace diet alias accepted",
+    "allergen aliases deduplicated and enforced in search",
+    "canonical constraints persisted in cart",
+    "non-veg alias accepted",
+    "unknown allergen rejected"
+  ],
+  "sample_intents_rerun": 0
+}

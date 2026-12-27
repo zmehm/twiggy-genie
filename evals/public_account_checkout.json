@@ -1,0 +1,25 @@
+{
+  "passed": true,
+  "checks": [
+    "signup, wrong password rejection, same-credential login",
+    "vegetarian/peanut-safe search, budget loosening rejected with rollback, fake confirmation blocked",
+    "approved preview and simulated payment created order",
+    "confirmation replay blocked; cart cleared; all five lifecycle states persisted"
+  ],
+  "observed": [
+    "PLACED",
+    "ACCEPTED",
+    "PREPARING",
+    "OUT_FOR_DELIVERY",
+    "DELIVERED"
+  ],
+  "events": [
+    "PLACED",
+    "ACCEPTED",
+    "PREPARING",
+    "OUT_FOR_DELIVERY",
+    "DELIVERED"
+  ],
+  "real_money": false,
+  "scope": "public REST signup/login + MCP/cart + demo payment; no browser or natural-language combination testing"
+}

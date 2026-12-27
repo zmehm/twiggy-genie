@@ -1,0 +1,25 @@
+{
+  "base_url": "https://twiggy-genie-6nco.onrender.com",
+  "checks": [
+    "cuisine exact filtering and unknown cuisine empty",
+    "rating inclusive threshold and stricter exclusion",
+    "ETA inclusive threshold and one-minute-below exclusion",
+    "persisted full simulator lifecycle through delivered"
+  ],
+  "observed_statuses": [
+    "PLACED",
+    "ACCEPTED",
+    "PREPARING",
+    "OUT_FOR_DELIVERY",
+    "DELIVERED"
+  ],
+  "persisted_events": [
+    "PLACED",
+    "ACCEPTED",
+    "PREPARING",
+    "OUT_FOR_DELIVERY",
+    "DELIVERED"
+  ],
+  "sample_intents_rerun": 0,
+  "passed": true
+}

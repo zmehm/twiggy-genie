@@ -1,3 +1,5 @@
+> Current deployment update: application revision **b534a7e** was verified Live. A fresh public INR343 simulated checkout reached DELIVERED with details expanded throughout; all five timestamped stages accumulated live, and the final card remained expanded with five history entries. See [current readiness](../READINESS.md) and [browser evidence](public_expanded_history.json). Historical score estimates below are not new measured scores. Latest full run remains 31/40 on 58aabb5; failed-only reruns and limits are documented in the current readiness page. No original scoring changes or sample-intent reruns were made for this update.
+
 # Submission readiness assessment
 
 This is a provisional **89/100** reviewer estimate against the supplied rubric, excluding bonuses. It is not an official grade, a new intent-success score, or a prediction of hidden-test results. The earlier 79/100 local-only estimate is superseded by the public deployment and subsequent verification.

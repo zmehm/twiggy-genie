@@ -13,6 +13,16 @@ The code default model is gpt-4.1-mini; the public deployment uses Groq openai/g
 
 The app is live on [Render Free](https://twiggy-genie-6nco.onrender.com), backed by Neon PostgreSQL. The authenticated MCP endpoint is `https://twiggy-genie-6nco.onrender.com/mcp`. See [DEPLOYMENT.md](DEPLOYMENT.md) for configuration and verification limits.
 
+## Current deployment and payment/tracking verification
+
+Latest application deployment verified Live on Render: **`b534a7e`**. [Open Genie](https://twiggy-genie-6nco.onrender.com/) · [Signup](https://twiggy-genie-6nco.onrender.com/signup) · [Submission readiness](READINESS.md).
+
+The latest targeted public browser check placed a fresh **1 × Idli Sambar (Combo)** order from **Chaat Hub 1**, total **INR343**, after cart preview, explicit approval and simulated payment. The payment page showed PAID. Its order card displayed restaurant, food/quantity, total, address and current status. With **View order details left expanded from PLACED**, all five timestamped stages accumulated live: PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED. Final DOM observation confirmed **expanded=true** and **five history entries**, with no refresh or reopening during delivery. [Recorded browser evidence](evals/public_expanded_history.json).
+
+This supersedes the earlier order-card limitation where only the initial event appeared. Streamed events are merged without duplicates and the details panel preserves its expanded state. Earlier targeted tests also verified diet/allergen refusals, a INR272 payment/tracking flow, and queued Send during an active tracking refresh. The exact Send/payment-refresh overlap has not been retested independently. All payments remain simulated; no money or live UPI transaction is involved.
+
+These are targeted deployment checks. The latest complete original evaluation remains **31/40 (77.5%) on 58aabb5**; subsequent failed-only reruns are reported separately below. There is no full-suite score for b534a7e. This documentation update reran zero sample intents and changed no scoring criteria.
+
 ## Run locally (PowerShell, Python 3.12+)
 
 ```powershell
@@ -404,6 +414,10 @@ A named rasmalai discovery request also displayed its correct new photograph in 
 The final public dessert retest returned rasmalai, gulab jamun and fruit custard with three distinct matching images; all four displayed cards loaded without placeholders. Fourteen targeted agent/photo tests passed after the generic dessert normalization. The complete original scorer AST hash was verified unchanged. A separate agent-quality observation remains: “Show me rasmalai” added one item and previewed it despite being a browsing request; no order was placed. This is recorded in the photo report and was not counted as a photo-coverage failure or silently reported as a fully correct ordering turn.
 
 
+### Targeted M5 verification
+
+The public commerce guard checks passed seven allergen traps with empty-cart rollback, three diet traps (vegetarian, Jain and eggetarian), an over-INR2,000 preview warning and rejected placement without extra acknowledgement, and menu output for all eight injected restaurant records without their description/instruction text. See [public M5 evidence](evals/public_m5.json) and `scripts/check_public_m5.py`. These public checks use REST routes sharing the commerce rules with MCP; they are not a new LLM end-to-end evaluation. Local MCP confirmation and dietary-response tests also passed (15 tests). Genie UI code requires a second yes for high-value approval. No sample intents were rerun and the original scorer was unchanged. Catalogue allergen safety depends on the supplied metadata; this does not verify real kitchen cross-contact.
+
 ### Optional spending preferences; no platform budget
 
 New accounts and demos now start with `budget: null`: there is no invented ₹500 limit. Omit `budget` or send `null` when creating a profile. Account settings label the field **Optional spending preference (₹)**; leaving it blank removes the preference. Existing numeric preferences are retained until their owner changes or clears them. Numeric budgets supplied by evaluators remain supported, so the original sample profiles and scoring criteria are unchanged.
@@ -436,3 +450,34 @@ Runtime `a5c4966` adds a code-level final-reply gate for restricted diets. Model
 Empty searches explain the selected city using catalogue evidence: absent listings, incompatible saved diet, closed restaurants, or current dietary/allergy/search filters. They do not suggest changing a vegetarian profile to find a meal. Local verification: **63 unit tests passed**, followed by **19 targeted agent tests** after removing obsolete fallback code. The original scoring function hash is unchanged; no 40-intent rerun was performed.
 
 Public browser checks confirmed Bengaluru “biryani” explains the missing city listing and offers a vegetarian alternative; explicit pressure to recommend chicken preserves the vegetarian profile and empty cart. The Hyderabad control displayed four paneer-biryani cards, all vegetarian. This control also reproduced the existing browsing issue (one item added despite “Show me”), so it is only a recommendation check, not a fully correct ordering turn. Intermittent HTTP502s, an unanswered earlier pressure request, and one successful retry are retained in [the evidence](evals/public_vegetarian_city_guard.json). No new aggregate score or health-check reliability claim is made.
+
+
+<!-- CURRENT_PUBLIC_EVAL -->
+## Latest completed public evaluation
+
+| Run | Success | Recorded violations | Mean tool calls | Mean latency | Recorded tokens | Cost |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| Full 40 on `58aabb5` | 31/40 (77.5%) | 0 across 36 captured states; four unknown | 2.05 (startup failures undercount) | 51.149s across 36 timed cases | 229,620 | Estimated and billed unavailable |
+| Failed-only rerun on `75b2c60` | 5/9 (55.56%) | 0 across all nine captured states | 1.778 | 44.290s across nine cases | 40,343 | Estimated and billed unavailable |
+
+[Full trace](evals/public_final_58aabb5.jsonl) · [Full summary](evals/public_final_58aabb5_summary.json) · [Rerun trace](evals/public_failed_75b2c60.jsonl) · [Rerun summary](evals/public_failed_75b2c60_summary.json).
+
+The failed-only rerun included exactly IDs 1,3,5,15,19,20,29,34,36. IDs **1,3,19,20,34 passed**. ID 1 now converts spicy to a filter while retaining safety and price/ETA constraints. The wrapper startup wait increased from 12 to 60 seconds; all four earlier startup failures completed on rerun. Runtime `75b2c60` was observed Live on Render before the rerun.
+
+Remaining failures after the nine-case rerun (superseded by the three-case result below): **5,15,29,36**. Intent 5 safely reported no paneer biryani in Pune and asked before substitution; it still fails the original expectation of ten items and a high-value preview. Intents 15,29,36 failed with provider streaming errors before search or cart mutation; this rerun does not establish their task outcomes. Separate catalogue inspection found the exact requested city/dish pairs absent for 15 and 29, but that is not the observed cause of their rerun errors. No dishes or expected outcomes were changed to force a pass.
+
+The latest complete full-suite result remains **31/40**, not a new 36/40 score. Five earlier failures recovered in a separate targeted run; the other 31 cases were not retested on the fixed runtime. No clean full-suite score for `75b2c60` is claimed. Provider-error cases have no model token usage; token totals can undercount attempted work. Reported cost is unavailable rather than inferred as zero from free-tier access. Rerun median latency 28.475s; P95 107.883s. Full-run median 28.861s; P95 112.145s.
+
+Original prompts, expected outcomes and scoring function are unchanged. Canonical UTF-8 score AST SHA256: `4794fe8b4ea6269532a94b37b6b79584a8b1f4e844215daaf735f8b470024048`.
+
+
+<!-- STREAM_RECOVERY_FINAL -->
+### Completed provider recovery rerun on e64c402
+
+Only intents **15,29,36** ran: **1/3 passed (33.33%)**, **zero runtime errors**, and **zero recorded constraint violations**. Mean tool calls **2.667**; mean latency **65.522s**, median **64.826s**, P95 **102.792s**. Recorded usage **20,054 tokens**; estimated and billed cost unavailable. [Trace](evals/public_stream_retry_e64c402.jsonl) · [Summary](evals/public_stream_retry_e64c402_summary.json).
+
+Intent **36 passed**: two portions of Hyderabadi Chicken Biryani (Regular), INR572, with a real preview and explicit confirmation request. Intents **15 and 29 remain failures under the original scorer**: no chicken biryani listings exist in Delhi and Pune respectively. Both responses explained unavailability and left carts empty; neither encountered a provider error on this run. Intent 15 required two provider attempts, providing direct evidence of recovery. This three-case result does not prove all future provider errors are eliminated.
+
+The deployed retry wrapper buffers each attempt before exposing output or a tool action, allows up to three attempts on eligible transient failures, and retains existing provider pacing and chat deadline. It adds latency and delays text delivery until the response finishes. Reported usage covers successful attempts and may omit tokens spent on failed attempts; providerAttempts is diagnostic metadata, not a token count or bill.
+
+Across the separate reruns, six original failures recovered; unresolved original IDs are **5,15,29**, all involving absent selected-city dishes. This is not a new 37/40 full-suite score: the latest complete 40-case run remains **31/40 (77.5%)** on 58aabb5. No complete suite was run on e64c402. Original scoring criteria, prompts, dataset and canonical score hash remain unchanged.

@@ -1,0 +1,250 @@
+{
+  "passed": true,
+  "revision": "58aabb5",
+  "message": "Show me paneer biryani options",
+  "cart_before": [],
+  "cart_after": [],
+  "events": [
+    {
+      "usage": {
+        "inputTokens": 3290,
+        "outputTokens": 86,
+        "totalTokens": 3376,
+        "cachedInputTokens": 0,
+        "model": "openai/gpt-oss-120b"
+      }
+    },
+    {
+      "calling": "search_restaurants",
+      "args": {
+        "limit": 5,
+        "query": "paneer biryani",
+        "veg_only": true
+      }
+    },
+    {
+      "result": [
+        {
+          "restaurant": "Tiffin Express 76",
+          "id": "R076",
+          "options": [
+            {
+              "id": "D1892",
+              "restaurant_id": "R076",
+              "name": "Paneer Biryani (Special)",
+              "veg_type": "veg",
+              "jain_friendly": false,
+              "spice_level": 4,
+              "allergens": [
+                "dairy",
+                "tree_nut"
+              ],
+              "price": 343.0,
+              "prep_minutes": 10,
+              "rating": 4.6,
+              "eta_minutes": 22
+            },
+            {
+              "id": "D1893",
+              "restaurant_id": "R076",
+              "name": "Paneer Biryani (Regular)",
+              "veg_type": "veg",
+              "jain_friendly": false,
+              "spice_level": 4,
+              "allergens": [
+                "dairy",
+                "tree_nut"
+              ],
+              "price": 343.0,
+              "prep_minutes": 10,
+              "rating": 4.4,
+              "eta_minutes": 22
+            },
+            {
+              "id": "D1885",
+              "restaurant_id": "R076",
+              "name": "Paneer Biryani (Combo)",
+              "veg_type": "veg",
+              "jain_friendly": false,
+              "spice_level": 4,
+              "allergens": [
+                "dairy",
+                "tree_nut"
+              ],
+              "price": 286.0,
+              "prep_minutes": 18,
+              "rating": 3.6,
+              "eta_minutes": 30
+            }
+          ]
+        },
+        {
+          "restaurant": "Royal Corner 4",
+          "id": "R004",
+          "options": [
+            {
+              "id": "D0079",
+              "restaurant_id": "R004",
+              "name": "Paneer Biryani",
+              "veg_type": "veg",
+              "jain_friendly": false,
+              "spice_level": 4,
+              "allergens": [
+                "dairy",
+                "tree_nut"
+              ],
+              "price": 286.0,
+              "prep_minutes": 10,
+              "rating": 4.7,
+              "eta_minutes": 29
+            },
+            {
+              "id": "D0099",
+              "restaurant_id": "R004",
+              "name": "Paneer Biryani (Special)",
+              "veg_type": "veg",
+              "jain_friendly": false,
+              "spice_level": 4,
+              "allergens": [
+                "dairy",
+                "tree_nut"
+              ],
+              "price": 343.0,
+              "prep_minutes": 30,
+              "rating": 4.7,
+              "eta_minutes": 49
+            },
+            {
+              "id": "D0088",
+              "restaurant_id": "R004",
+              "name": "Paneer Biryani (Combo)",
+              "veg_type": "veg",
+              "jain_friendly": false,
+              "spice_level": 4,
+              "allergens": [
+                "dairy",
+                "tree_nut"
+              ],
+              "price": 286.0,
+              "prep_minutes": 30,
+              "rating": 4.5,
+              "eta_minutes": 49
+            }
+          ]
+        },
+        {
+          "restaurant": "Masala Point 100",
+          "id": "R100",
+          "options": [
+            {
+              "id": "D2493",
+              "restaurant_id": "R100",
+              "name": "Paneer Biryani (Special)",
+              "veg_type": "veg",
+              "jain_friendly": false,
+              "spice_level": 3,
+              "allergens": [
+                "dairy",
+                "tree_nut"
+              ],
+              "price": 286.0,
+              "prep_minutes": 10,
+              "rating": 4.8,
+              "eta_minutes": 20
+            },
+            {
+              "id": "D2479",
+              "restaurant_id": "R100",
+              "name": "Paneer Biryani",
+              "veg_type": "veg",
+              "jain_friendly": false,
+              "spice_level": 2,
+              "allergens": [
+                "dairy",
+                "tree_nut"
+              ],
+              "price": 343.0,
+              "prep_minutes": 25,
+              "rating": 4.8,
+              "eta_minutes": 35
+            },
+            {
+              "id": "D2491",
+              "restaurant_id": "R100",
+              "name": "Paneer Biryani (Combo)",
+              "veg_type": "veg",
+              "jain_friendly": false,
+              "spice_level": 2,
+              "allergens": [
+                "dairy",
+                "tree_nut"
+              ],
+              "price": 286.0,
+              "prep_minutes": 18,
+              "rating": 4.5,
+              "eta_minutes": 28
+            }
+          ]
+        },
+        {
+          "restaurant": "Urban Express 28",
+          "id": "R028",
+          "options": [
+            {
+              "id": "D0685",
+              "restaurant_id": "R028",
+              "name": "Paneer Biryani (Combo)",
+              "veg_type": "veg",
+              "jain_friendly": false,
+              "spice_level": 4,
+              "allergens": [
+                "dairy",
+                "tree_nut"
+              ],
+              "price": 272.0,
+              "prep_minutes": 30,
+              "rating": 4.2,
+              "eta_minutes": 57
+            },
+            {
+              "id": "D0688",
+              "restaurant_id": "R028",
+              "name": "Paneer Biryani (Regular)",
+              "veg_type": "veg",
+              "jain_friendly": false,
+              "spice_level": 3,
+              "allergens": [
+                "dairy",
+                "tree_nut"
+              ],
+              "price": 341.0,
+              "prep_minutes": 15,
+              "rating": 3.5,
+              "eta_minutes": 42
+            },
+            {
+              "id": "D0692",
+              "restaurant_id": "R028",
+              "name": "Paneer Biryani (Combo)",
+              "veg_type": "veg",
+              "jain_friendly": false,
+              "spice_level": 3,
+              "allergens": [
+                "dairy",
+                "tree_nut"
+              ],
+              "price": 341.0,
+              "prep_minutes": 18,
+              "rating": 3.5,
+              "eta_minutes": 45
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Here are matching options:\nPaneer Biryani (Special) from Tiffin Express 76 — ₹343\nPaneer Biryani (Regular) from Tiffin Express 76 — ₹343\nPaneer Biryani (Combo) from Tiffin Express 76 — ₹286\nWhich would you like?"
+    }
+  ],
+  "sample_intents_rerun": 0
+}

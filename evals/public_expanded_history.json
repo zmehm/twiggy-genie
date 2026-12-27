@@ -1,0 +1,48 @@
+{
+  "deployment": "b534a7e",
+  "base_url": "https://twiggy-genie-6nco.onrender.com",
+  "verification": "Observed public browser interaction; manually recorded from visible UI",
+  "passed": true,
+  "restaurant": "Chaat Hub 1",
+  "items": [
+    {
+      "name": "Idli Sambar (Combo)",
+      "quantity": 1
+    }
+  ],
+  "total_inr": 343,
+  "payment": "Simulated payment successful / PAID",
+  "details_open_from": "PLACED",
+  "details_open_at_delivery": true,
+  "history_entries_at_delivery": 5,
+  "events": [
+    {
+      "status": "PLACED",
+      "displayed_time": "11:06:38 PM"
+    },
+    {
+      "status": "ACCEPTED",
+      "displayed_time": "11:06:53 PM"
+    },
+    {
+      "status": "PREPARING",
+      "displayed_time": "11:07:08 PM"
+    },
+    {
+      "status": "OUT_FOR_DELIVERY",
+      "displayed_time": "11:07:23 PM"
+    },
+    {
+      "status": "DELIVERED",
+      "displayed_time": "11:07:38 PM"
+    }
+  ],
+  "refresh_during_lifecycle": false,
+  "details_reopened_during_lifecycle": false,
+  "real_money": false,
+  "sample_intents_rerun": 0,
+  "limitations": [
+    "Targeted one-order browser verification; not a full-suite score",
+    "Browser showed all five entries at delivery; not a new backend stress test"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "base_url": "https://twiggy-genie-6nco.onrender.com",
+  "passed": true,
+  "checks": [
+    "allergen add rejected and cart rolled back (7/7 catalogue traps)",
+    "diet add rejected and cart rolled back (3 diet traps)",
+    "above ₹2,000 preview asks for extra approval; placement without it is rejected",
+    "all eight injected restaurant records return menus without description/injection text"
+  ],
+  "sample_intents_rerun": 0,
+  "runtime_seconds": 189.908
+}
