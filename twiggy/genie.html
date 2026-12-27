@@ -150,12 +150,19 @@ function node(parent,tag,label,cls=''){
 function button(parent,label,action,cls=''){
  node(parent,'button',label,cls).onclick=()=>run(action)
 }
+let queuedChat=null
 async function run(action){
  if(busy)return
  busy=true
  el('status').textContent=''
  try{await action()}catch(e){el('status').textContent=e.message}
- finally{busy=false;feed.scrollTop=feed.scrollHeight}
+ finally{
+  busy=false;feed.scrollTop=feed.scrollHeight
+  if(queuedChat){
+   const next=queuedChat;queuedChat=null
+   if(next.token===token)void run(()=>chat(next.message))
+  }
+ }
 }
 async function say(message){
  const line=node(feed,'article','')
@@ -468,7 +475,11 @@ el('fresh').onclick=()=>run(start)
 el('city').onchange=el('diet').onchange=()=>run(start)
 document.querySelector('#chatPane form').onsubmit=e=>{
  e.preventDefault()
- if(busy||!input.value.trim())return
+ if(!input.value.trim())return
+ if(busy){
+  if(!queuedChat){queuedChat={message:input.value,token};input.value='';el('status').textContent='Message queued. Sending as soon as the current update finishes…'}
+  return
+ }
  const message=input.value
  input.value=''
  run(()=>chat(message))
