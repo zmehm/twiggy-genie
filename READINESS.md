@@ -7,9 +7,18 @@ Signup: https://twiggy-genie-6nco.onrender.com/signup
 Authenticated Streamable HTTP MCP: https://twiggy-genie-6nco.onrender.com/mcp  
 Public repository: https://github.com/zmehm/twiggy-genie
 
-Latest verified application deployment: **b534a7e** (Render Free + Neon PostgreSQL). Documentation-only commits after this revision do not imply a new application deployment.
+Latest verified application deployment: **d9215d2** (Render Free + Neon PostgreSQL). Documentation-only commits after this revision do not imply a new application deployment.
 
-## Latest public payment and tracking check
+## Focused checks on d9215d2
+
+Earlier overlapping requests encountered HTTP 502 errors. After moving synchronous MCP database work to worker threads, four overlapping public checks passed once. This does not guarantee uptime.
+
+- [Official SDK](evals/public_mcp_smoke.json) completed the eight-tool workflow in 80.739 seconds, including invalid authorization, replay rejection, isolation, tracking and cancellation.
+- [Chat browsing](evals/public_browse_only.json) returned options with an empty cart. Diet and allergen normalization passed separately.
+- REST signup and login, MCP cart, simulated payment and tracking reached DELIVERED with all five persisted stages.
+- Local tests passed 81/81. [Local MCP stress](evals/mcp_stress.json) passed 15/15 scenarios and 100/100 searches at concurrency 10. These are separate from the supplied intent evaluation.
+
+## Public browser payment and tracking check on b534a7e
 
 A fresh one-item order from Chaat Hub 1, Idli Sambar (Combo), INR343, completed cart review, explicit approval and simulated payment. Payment showed PAID; the cart cleared and the order card retained recognizable food, restaurant, amount and address information.
 

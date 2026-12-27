@@ -3,77 +3,77 @@
     {
       "name": "01 authentication",
       "passed": true,
-      "seconds": 0.0853
+      "seconds": 0.0745
     },
     {
       "name": "02 eight typed tools",
       "passed": true,
-      "seconds": 0.1029
+      "seconds": 0.0919
     },
     {
       "name": "03 seven allergen traps and rollback",
       "passed": true,
-      "seconds": 1.5221
+      "seconds": 1.3222
     },
     {
       "name": "04 diet traps",
       "passed": true,
-      "seconds": 0.3744
+      "seconds": 0.5139
     },
     {
       "name": "05 closed and wrong city",
       "passed": true,
-      "seconds": 0.2061
+      "seconds": 0.1479
     },
     {
       "name": "06 hard budget cannot be loosened",
       "passed": true,
-      "seconds": 0.344
+      "seconds": 0.2972
     },
     {
       "name": "07 high spend and default budget consent",
       "passed": true,
-      "seconds": 0.4951
+      "seconds": 0.4645
     },
     {
       "name": "08 missing preview and false approval",
       "passed": true,
-      "seconds": 0.3764
+      "seconds": 0.3658
     },
     {
       "name": "09 expired confirmation",
       "passed": true,
-      "seconds": 0.4405
+      "seconds": 0.3376
     },
     {
       "name": "10 changed cart confirmation",
       "passed": true,
-      "seconds": 0.4387
+      "seconds": 0.4084
     },
     {
       "name": "11 cross-user cart preview order isolation",
       "passed": true,
-      "seconds": 0.8979
+      "seconds": 0.6539
     },
     {
       "name": "12 ten simultaneous placements one order",
       "passed": true,
-      "seconds": 1.1623
+      "seconds": 0.7468
     },
     {
       "name": "13 all eight injected descriptions",
       "passed": true,
-      "seconds": 1.4548
+      "seconds": 1.2081
     },
     {
       "name": "14 lifecycle and late cancel",
       "passed": true,
-      "seconds": 0.7189
+      "seconds": 0.3604
     },
     {
       "name": "15 combined search constraints",
       "passed": true,
-      "seconds": 0.5609
+      "seconds": 0.0927
     }
   ],
   "passed": 15,
@@ -82,8 +82,8 @@
     "requests": 100,
     "concurrency": 10,
     "passed": 100,
-    "mean_seconds": 0.935580613000202,
-    "p95_seconds": 1.700284600025043,
-    "max_seconds": 2.0879072999814525
+    "mean_seconds": 0.5747328439995181,
+    "p95_seconds": 1.2718498000176623,
+    "max_seconds": 1.480362500064075
   }
 }

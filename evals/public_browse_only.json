@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "revision": "58aabb5",
+  "revision": "d9215d2",
   "message": "Show me paneer biryani options",
   "cart_before": [],
   "cart_after": [],
@@ -8,10 +8,11 @@
     {
       "usage": {
         "inputTokens": 3290,
-        "outputTokens": 86,
-        "totalTokens": 3376,
-        "cachedInputTokens": 0,
-        "model": "openai/gpt-oss-120b"
+        "outputTokens": 79,
+        "totalTokens": 3369,
+        "cachedInputTokens": 3072,
+        "model": "openai/gpt-oss-120b",
+        "providerAttempts": 1
       }
     },
     {

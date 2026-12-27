@@ -5,6 +5,18 @@ tool calls, image recommendations and a live cart. Its commerce service provides
 authentication, user-isolated carts and orders, code-enforced ordering rules, and eight
 tools exposed by the official MCP Python SDK over Streamable HTTP at `/mcp`.
 
+## Test login and feature status
+
+Use [Sign up](https://twiggy-genie-6nco.onrender.com/signup) with a unique test email and a new password of 12–128 characters. Use the same credentials at [Log in](https://twiggy-genie-6nco.onrender.com/login). No shared account is required. For MCP, issue a fresh token with `POST /api/eval/token` as described below.
+
+Search, cart edits, confirmed checkout and order tracking are implemented. Web payments and delivery are simulated. External MCP clients can complete checkout through the eight required tools after confirmation. Cold starts and model rate limits can delay replies.
+
+## AI usage log
+
+- Development — OpenAI Codex assisted with architecture, implementation, UI changes, tests, debugging, deployment and documentation.
+- Runtime — Groq hosts the model that interprets chat messages and requests tools. The commerce layer validates diet, allergens and confirmation independently.
+- Verification — Automated tests and targeted live checks were used to check AI-assisted changes. The original intent scores and later targeted reruns are reported separately.
+
 ## Deployment-ready model connection
 
 Genie uses a server-side streaming OpenAI-compatible API and native function calls. Set LLM_API_KEY, LLM_MODEL and optionally LLM_BASE_URL in the server environment. The CLI dependency has been removed. Conversations persist in the database and same-user overlapping turns are rejected.
@@ -15,13 +27,13 @@ The app is live on [Render Free](https://twiggy-genie-6nco.onrender.com), backed
 
 ## Current deployment and payment/tracking verification
 
-Latest application deployment verified Live on Render: **`b534a7e`**. [Open Genie](https://twiggy-genie-6nco.onrender.com/) · [Signup](https://twiggy-genie-6nco.onrender.com/signup) · [Submission readiness](READINESS.md).
+Latest application deployment verified Live on Render: **`d9215d2`**. [Open Genie](https://twiggy-genie-6nco.onrender.com/) · [Signup](https://twiggy-genie-6nco.onrender.com/signup) · [Submission readiness](READINESS.md).
 
-The latest targeted public browser check placed a fresh **1 × Idli Sambar (Combo)** order from **Chaat Hub 1**, total **INR343**, after cart preview, explicit approval and simulated payment. The payment page showed PAID. Its order card displayed restaurant, food/quantity, total, address and current status. With **View order details left expanded from PLACED**, all five timestamped stages accumulated live: PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED. Final DOM observation confirmed **expanded=true** and **five history entries**, with no refresh or reopening during delivery. [Recorded browser evidence](evals/public_expanded_history.json).
+The targeted public browser check on b534a7e placed a fresh **1 × Idli Sambar (Combo)** order from **Chaat Hub 1**, total **INR343**, after cart preview, explicit approval and simulated payment. The payment page showed PAID. Its order card displayed restaurant, food/quantity, total, address and current status. With **View order details left expanded from PLACED**, all five timestamped stages accumulated live: PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED. Final DOM observation confirmed **expanded=true** and **five history entries**, with no refresh or reopening during delivery. [Recorded browser evidence](evals/public_expanded_history.json).
 
 This supersedes the earlier order-card limitation where only the initial event appeared. Streamed events are merged without duplicates and the details panel preserves its expanded state. Earlier targeted tests also verified diet/allergen refusals, a INR272 payment/tracking flow, and queued Send during an active tracking refresh. The exact Send/payment-refresh overlap has not been retested independently. All payments remain simulated; no money or live UPI transaction is involved.
 
-These are targeted deployment checks. The latest complete original evaluation remains **31/40 (77.5%) on 58aabb5**; subsequent failed-only reruns are reported separately below. There is no full-suite score for b534a7e. This documentation update reran zero sample intents and changed no scoring criteria.
+These are targeted deployment checks. The latest complete original evaluation remains **31/40 (77.5%) on 58aabb5**; subsequent failed-only reruns are reported separately below. There is no full-suite score for d9215d2. This documentation update reran zero sample intents and changed no scoring criteria.
 
 ## Run locally (PowerShell, Python 3.12+)
 
