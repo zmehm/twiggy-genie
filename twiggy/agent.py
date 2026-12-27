@@ -62,6 +62,30 @@ def preference_request(message):
     }
 
 
+def dinner_discovery(message):
+    return bool(re.search(r"\bdinner\b", message, re.I) and
+                re.search(r"\b(show|options|suggest|recommend|ideas)\b", message, re.I))
+
+
+def dinner_options(restaurants):
+    """Rank catalogue main courses for broad dinner discovery, before showing cards."""
+    mains = r"\b(biryani|rice|pulao|noodles|pasta|pizza|thali|dal|rajma|chole|curry|masala|roti|naan|paratha)\b"
+    excluded = r"\b(dosa|idli|vada|jamun|rasmalai|custard|brownie|chikki|dessert)\b"
+    output = []
+    seen = set()
+    for restaurant in restaurants:
+        dishes = []
+        for dish in restaurant["matching_dishes"]:
+            name = dish["name"].casefold()
+            base = name.split("(", 1)[0].strip()
+            if re.search(mains, name) and not re.search(excluded, name) and base not in seen:
+                dishes.append(dish)
+                seen.add(base)
+        if dishes:
+            output.append({**restaurant, "matching_dishes": dishes})
+    return output
+
+
 def recommendation_text(restaurants):
     options = [(restaurant, dish) for restaurant in restaurants
                for dish in restaurant["options"]][:3]
@@ -236,6 +260,9 @@ Conversation and current turn in order: """ + encode(context)
                         args = action["args"]
                         if name == "search_restaurants":
                             args = search_arguments(args)
+                            if dinner_discovery(body.message) and not requested:
+                                args["query"] = None
+                                args["limit"] = 50
                             if requested:
                                 args["query"] = requested
                             action = {**action, "args": args}
@@ -253,6 +280,8 @@ Conversation and current turn in order: """ + encode(context)
                             yield {"cart":data}
                             data.pop("address",None)
                         elif name == "search_restaurants":
+                            if dinner_discovery(body.message) and not requested:
+                                data["restaurants"] = dinner_options(data["restaurants"])
                             if requested:
                                 for restaurant in data["restaurants"]:
                                     restaurant["matching_dishes"] = [d for d in restaurant["matching_dishes"] if phrase_matches(requested, d["name"])]
@@ -270,7 +299,7 @@ Conversation and current turn in order: """ + encode(context)
                         record = {**action,"result":data}
                         context.append(record)
                         history.append(record)
-                        if name == "search_restaurants" and data and preference_request(body.message) and not cart["items"]:
+                        if name == "search_restaurants" and data and (preference_request(body.message) or dinner_discovery(body.message)):
                             message = recommendation_text(data)
                             history.append({"assistant": message})
                             yield {"text": message}
