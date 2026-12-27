@@ -286,7 +286,9 @@ class Commerce:
         if not row:
             raise CommerceError("ORDER_NOT_FOUND", "No such order for this user", 404)
         events = conn.execute("SELECT status,occurred_at FROM order_events WHERE order_id=? ORDER BY occurred_at,id", (order_id,)).fetchall()
-        return OrderView(order_id=row["id"],status=row["status"],cart=CartView.model_validate_json(row["snapshot_json"]),created_at=row["created_at"],events=[dict(e) for e in events])
+        cart = CartView.model_validate_json(row["snapshot_json"])
+        restaurant = conn.execute("SELECT name FROM restaurants WHERE id=?", (cart.restaurant_id,)).fetchone()
+        return OrderView(restaurant_name=restaurant["name"] if restaurant else None,order_id=row["id"],status=row["status"],cart=cart,created_at=row["created_at"],events=[dict(e) for e in events])
 
     def usual(self, user_id: str):
         """Only include delivered dishes still available to this profile."""

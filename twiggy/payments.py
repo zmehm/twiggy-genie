@@ -94,7 +94,7 @@ def install(app, commerce, user):
             "FORM_HIDDEN": "hidden" if paid else "",
             "SUCCESS_HIDDEN": "" if paid else "hidden",
             "PAID_CLASS": "paid" if paid else "",
-            "INITIAL_MESSAGE": "This demo checkout expired. Return to Genie and review your cart again." if expired and not paid else "",
+            "INITIAL_MESSAGE": "This simulated checkout expired. Return to Genie and review your cart again." if expired and not paid else "",
         }
         document = Path(__file__).with_name("payment.html").read_text(encoding="utf8")
         for key,value in values.items():

@@ -2,69 +2,69 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Demo UPI checkout · Twiggy</title>
+<title>Simulated UPI checkout · Twiggy</title>
 <style>
 :root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#26312b;background:#f6f5f1;font-synthesis:none}
 *{box-sizing:border-box}body{margin:0;padding:32px 20px}button,a,input{-webkit-tap-highlight-color:transparent}button,a{touch-action:manipulation}button{font:inherit;cursor:pointer}button:disabled{cursor:default;opacity:.6}a{color:#b33f1e}button:focus-visible,a:focus-visible,input:focus-visible+span{outline:3px solid #eea474;outline-offset:4px}
 header{max-width:920px;margin:0 auto 26px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{text-decoration:none;color:#d65028;font-size:24px;font-weight:850;letter-spacing:-1px}.brand small{font-size:12px;color:#778079;letter-spacing:0;font-weight:500;margin-left:9px}.badge{font-size:11px;letter-spacing:1.2px;font-weight:800;padding:8px 11px;border-radius:8px;background:#fff1db;color:#83551c;border:1px solid #f2dfbb}
 .shell{max-width:920px;margin:auto;background:#fff;border:1px solid #e8e8e0;border-radius:24px;overflow:hidden;box-shadow:0 18px 65px #24302408}.top{padding:28px 34px;border-bottom:1px solid #eeeee7;display:flex;align-items:center;justify-content:space-between;gap:16px}.eyebrow{color:#8c7467;font-size:10px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase;margin-bottom:8px}h1{font-size:23px;letter-spacing:-.7px;margin:0}.steps{font-size:12px;color:#859087}.steps b{color:#d65028}.layout{display:grid;grid-template-columns:1fr 320px}.checkout{padding:30px 34px}.amount-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:27px}.sub{color:#80877f;font-size:12px;line-height:1.6}.amount{font-size:34px;font-weight:750;letter-spacing:-1.5px;margin-top:3px}.upi{font-style:italic;font-size:24px;font-weight:900;color:#535e56;letter-spacing:-1px}.upi i{color:#d65028}.section-label{font-size:13px;font-weight:650;margin:0 0 12px}.methods{display:grid;grid-template-columns:1fr 1fr;gap:12px}.method{position:relative;cursor:pointer}.method input{position:absolute;opacity:0}.choice{border:1.5px solid #e6e8e1;border-radius:14px;padding:15px;display:flex;gap:10px;align-items:center;font-size:13px;font-weight:650;transition:.15s;background:#fff}.choice:after{content:'';margin-left:auto;width:14px;height:14px;border:1px solid #d9ded5;border-radius:50%}.method input:checked+.choice{border-color:#d65028;background:#fff8f3}.method input:checked+.choice:after{border:4px solid #d65028}.appmark{width:31px;height:31px;border-radius:50%;display:grid;place-items:center;font-size:19px;font-weight:800;flex-shrink:0}.phonepe{background:#6431a4;color:white}.gpay{background:#f1f5ff;color:#4285f4}.app-copy small{display:block;font-weight:400;color:#90968e;font-size:10px;margin-top:3px}
-.scan{border:1px solid #e8e9e2;border-radius:17px;text-align:center;margin:22px 0 18px;padding:20px}.scan h2{font-size:14px;margin:0 0 5px}.scan p{font-size:12px;color:#828b81;margin:0;line-height:1.6}.qr{display:block;width:190px;height:190px;max-width:100%;margin:12px auto;image-rendering:pixelated}.timer{display:inline-flex;gap:6px;background:#f4f5f0;padding:5px 10px;border-radius:20px;font-size:11px;color:#697465;margin-top:8px}.demo-note{background:#fff7e9;border:1px solid #f5e7c9;border-radius:12px;padding:12px 14px;font-size:12px;color:#8a652b;line-height:1.6}.demo-note strong{display:block}.pay{width:100%;border:0;border-radius:12px;background:#d65028;color:white;padding:16px;font-weight:650;font-size:14px;margin-top:18px;box-shadow:0 5px 13px #d650281d}.pay:hover:enabled{background:#bd421f}.status{font-size:12px;color:#a94423;line-height:1.7;margin-top:12px;min-height:18px}.status:empty{display:none}.receipt{background:#fafbf7;border-left:1px solid #eeeee7;padding:32px 26px}.receipt h2{font-size:15px;margin:0 0 23px}.merchant{display:flex;align-items:center;gap:11px;padding-bottom:23px;border-bottom:1px dashed #dce1d7}.merchant-mark{border-radius:12px;width:43px;height:43px;display:grid;place-items:center;background:#fff0e8;color:#d65028;font-size:24px}.merchant strong{font-size:13px}.receipt dl{display:grid;grid-template-columns:1fr auto;gap:18px;font-size:12px;margin:24px 0}.receipt dt{color:#7e877c}.receipt dd{margin:0;text-align:right}.total{border-top:1px solid #e2e5db;display:flex;justify-content:space-between;padding-top:19px;font-size:14px;font-weight:700}.fine{font-size:11px;color:#87907e;line-height:1.8;margin-top:24px}.state{display:inline-block;border-radius:5px;background:#f5ebcd;color:#8c6b24;padding:4px 7px;font-size:10px;font-weight:750}.state.paid{background:#e2f0de;color:#3c7137}.success{text-align:center;padding:26px 12px;background:#f4faf0;border:1px solid #e0ecd9;border-radius:16px;margin-top:22px}.success .tick{font-size:24px;margin:0 auto 12px;width:48px;height:48px;background:#dfefd6;color:#478339;border-radius:50%;display:grid;place-items:center}.success h2{font-size:18px;margin:0 0 8px}.success p{font-size:12px;color:#71816b;line-height:1.7}.return{display:inline-block;background:#285c3b;color:#fff;text-decoration:none;padding:11px 18px;border-radius:10px;font-size:12px;font-weight:600;margin-top:6px}.footer{max-width:920px;margin:20px auto;font-size:11px;color:#93998d;text-align:center;line-height:1.8} [hidden]{display:none!important}
+.scan{border:1px solid #e8e9e2;border-radius:17px;text-align:center;margin:22px 0 18px;padding:20px}.scan h2{font-size:14px;margin:0 0 5px}.scan p{font-size:12px;color:#828b81;margin:0;line-height:1.6}.qr{display:block;width:190px;height:190px;max-width:100%;margin:12px auto;image-rendering:pixelated}.timer{display:inline-flex;gap:6px;background:#f4f5f0;padding:5px 10px;border-radius:20px;font-size:11px;color:#697465;margin-top:8px}.simulated-note{background:#fff7e9;border:1px solid #f5e7c9;border-radius:12px;padding:12px 14px;font-size:12px;color:#8a652b;line-height:1.6}.simulated-note strong{display:block}.pay{width:100%;border:0;border-radius:12px;background:#d65028;color:white;padding:16px;font-weight:650;font-size:14px;margin-top:18px;box-shadow:0 5px 13px #d650281d}.pay:hover:enabled{background:#bd421f}.status{font-size:12px;color:#a94423;line-height:1.7;margin-top:12px;min-height:18px}.status:empty{display:none}.receipt{background:#fafbf7;border-left:1px solid #eeeee7;padding:32px 26px}.receipt h2{font-size:15px;margin:0 0 23px}.merchant{display:flex;align-items:center;gap:11px;padding-bottom:23px;border-bottom:1px dashed #dce1d7}.merchant-mark{border-radius:12px;width:43px;height:43px;display:grid;place-items:center;background:#fff0e8;color:#d65028;font-size:24px}.merchant strong{font-size:13px}.receipt dl{display:grid;grid-template-columns:1fr auto;gap:18px;font-size:12px;margin:24px 0}.receipt dt{color:#7e877c}.receipt dd{margin:0;text-align:right}.total{border-top:1px solid #e2e5db;display:flex;justify-content:space-between;padding-top:19px;font-size:14px;font-weight:700}.fine{font-size:11px;color:#87907e;line-height:1.8;margin-top:24px}.state{display:inline-block;border-radius:5px;background:#f5ebcd;color:#8c6b24;padding:4px 7px;font-size:10px;font-weight:750}.state.paid{background:#e2f0de;color:#3c7137}.success{text-align:center;padding:26px 12px;background:#f4faf0;border:1px solid #e0ecd9;border-radius:16px;margin-top:22px}.success .tick{font-size:24px;margin:0 auto 12px;width:48px;height:48px;background:#dfefd6;color:#478339;border-radius:50%;display:grid;place-items:center}.success h2{font-size:18px;margin:0 0 8px}.success p{font-size:12px;color:#71816b;line-height:1.7}.return{display:inline-block;background:#285c3b;color:#fff;text-decoration:none;padding:11px 18px;border-radius:10px;font-size:12px;font-weight:600;margin-top:6px}.footer{max-width:920px;margin:20px auto;font-size:11px;color:#93998d;text-align:center;line-height:1.8} [hidden]{display:none!important}
 @media(max-width:700px){body{padding:20px 12px}.brand small,.steps{display:none}.top{padding:23px}.layout{grid-template-columns:1fr}.checkout{padding:23px}.receipt{border-left:0;border-top:1px solid #eeeee7;padding:24px}.choice{padding:12px;font-size:12px}.appmark{width:27px;height:27px}.amount{font-size:30px}.qr{width:180px;height:180px}}
 </style>
 </head>
 <body>
-<header><a class="brand" href="/">✦ Genie <small>by Twiggy</small></a><span class="badge">DEMO CHECKOUT</span></header>
+<header><a class="brand" href="/">✦ Genie <small>by Twiggy</small></a><span class="badge">SIMULATED CHECKOUT</span></header>
 <main class="shell">
  <div class="top"><div><div class="eyebrow">One last step</div><h1>Complete your payment</h1></div><div class="steps">Cart <span aria-hidden="true">›</span> <b>Payment</b> <span aria-hidden="true">›</span> Order</div></div>
  <div class="layout">
-  <section class="checkout" aria-label="Demo payment">
-   <div class="amount-row"><div><div class="sub">Amount to pay · demo</div><div class="amount">₹__AMOUNT__</div></div><div class="upi" aria-label="UPI-style demo">UPI<i>▸</i></div></div>
+  <section class="checkout" aria-label="Simulated payment">
+   <div class="amount-row"><div><div class="sub">Amount to pay · simulated</div><div class="amount">₹__AMOUNT__</div></div><div class="upi" aria-label="UPI-style simulated">UPI<i>▸</i></div></div>
    <div id="paymentForm" __FORM_HIDDEN__>
-    <fieldset style="border:0;padding:0;margin:0"><legend class="section-label">Choose a demo payment app</legend>
+    <fieldset style="border:0;padding:0;margin:0"><legend class="section-label">Choose a simulated payment app</legend>
      <div class="methods">
-      <label class="method"><input type="radio" name="method" value="PhonePe" checked><span class="choice"><span class="appmark phonepe" aria-hidden="true">पे</span><span class="app-copy">PhonePe<small>Demo option</small></span></span></label>
-      <label class="method"><input type="radio" name="method" value="Google Pay"><span class="choice"><span class="appmark gpay" aria-hidden="true">G</span><span class="app-copy">Google Pay<small>Demo option</small></span></span></label>
+      <label class="method"><input type="radio" name="method" value="PhonePe" checked><span class="choice"><span class="appmark phonepe" aria-hidden="true">पे</span><span class="app-copy">PhonePe<small>Simulated option</small></span></span></label>
+      <label class="method"><input type="radio" name="method" value="Google Pay"><span class="choice"><span class="appmark gpay" aria-hidden="true">G</span><span class="app-copy">Google Pay<small>Simulated option</small></span></span></label>
      </div>
     </fieldset>
-    <div class="scan"><h2>Scan to open the demo</h2><p>Use your phone camera, or simulate below.</p><img class="qr" src="__QR__" alt="QR code for this Twiggy demo checkout"><p id="methodHint">PhonePe selected · simulated experience</p><div class="timer" aria-live="off">QR expires in <b id="countdown">—</b></div></div>
-    <div class="demo-note"><strong>No money will be charged.</strong>This QR opens a Twiggy test page. App selections are visual demos; payment apps and bank accounts stay disconnected.</div>
+    <div class="scan"><h2>Scan to open the simulated</h2><p>Use your phone camera, or simulate below.</p><img class="qr" src="__QR__" alt="QR code for this Twiggy simulated checkout"><p id="methodHint">PhonePe selected · simulated experience</p><div class="timer" aria-live="off">QR expires in <b id="countdown">—</b></div></div>
+    <div class="simulated-note"><strong>No money will be charged.</strong>This QR opens a Twiggy test page. App selections are visual simulations; payment apps and bank accounts stay disconnected.</div>
     <button class="pay" id="pay" __DISABLED__>Simulate payment · ₹__AMOUNT__</button>
    </div>
-   <div class="success" id="success" __SUCCESS_HIDDEN__><div class="tick" aria-hidden="true">✓</div><h2>Demo payment successful</h2><p>Your order has been placed.<br>Return to Genie for live tracking.</p><a class="return" href="/">Return to Genie →</a></div>
+   <div class="success" id="success" __SUCCESS_HIDDEN__><div class="tick" aria-hidden="true">✓</div><h2>Simulated payment successful</h2><p>Your order has been placed.<br>Return to Genie for live tracking.</p><a class="return" href="/">Return to Genie →</a></div>
    <p class="status" id="status" role="status">__INITIAL_MESSAGE__</p>
   </section>
   <aside class="receipt" aria-label="Payment summary"><h2>Payment summary</h2><div class="merchant"><span class="merchant-mark" aria-hidden="true">✦</span><div><strong>Twiggy</strong><div class="sub">Food, a conversation away.</div></div></div>
-   <dl><dt>Reference</dt><dd>__REFERENCE__</dd><dt>Method</dt><dd id="summaryMethod">PhonePe · demo</dd><dt>Currency</dt><dd>INR</dd><dt>Status</dt><dd><span class="state __PAID_CLASS__" id="paymentState">__STATE__</span></dd></dl>
-   <div class="total"><span>Total</span><span>₹__AMOUNT__</span></div><p class="fine">Your cart stays with you until the simulated payment succeeds. This demo does not ask for a UPI ID, PIN, OTP or bank details.</p>
+   <dl><dt>Reference</dt><dd>__REFERENCE__</dd><dt>Method</dt><dd id="summaryMethod">PhonePe · simulated</dd><dt>Currency</dt><dd>INR</dd><dt>Status</dt><dd><span class="state __PAID_CLASS__" id="paymentState">__STATE__</span></dd></dl>
+   <div class="total"><span>Total</span><span>₹__AMOUNT__</span></div><p class="fine">Your cart stays with you until the simulated payment succeeds. This simulated does not ask for a UPI ID, PIN, OTP or bank details.</p>
   </aside>
  </div>
 </main>
-<footer class="footer">Twiggy demo experience · No real transactions<br>PhonePe and Google Pay names identify demo options. No affiliation or live connection is implied.</footer>
+<footer class="footer">Twiggy simulated experience · No real transactions<br>PhonePe and Google Pay names identify simulated options. No affiliation or live connection is implied.</footer>
 <script>
 let paid=__IS_PAID__,expires=__EXPIRES__,inFlight=false;
 const pay=document.getElementById('pay'),statusLine=document.getElementById('status');
 for(const radio of document.querySelectorAll('input[name="method"]'))radio.onchange=()=>{
  document.getElementById('methodHint').textContent=radio.value+' selected · simulated experience';
- document.getElementById('summaryMethod').textContent=radio.value+' · demo';
+ document.getElementById('summaryMethod').textContent=radio.value+' · simulated';
 };
 function countdown(){
  if(paid)return;
  const seconds=Math.max(0,Math.ceil(expires-Date.now()/1000));
  document.getElementById('countdown').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
- if(!seconds){pay.disabled=true;statusLine.textContent='This demo checkout expired. Return to Genie and review your cart again.'}
+ if(!seconds){pay.disabled=true;statusLine.textContent='This simulated checkout expired. Return to Genie and review your cart again.'}
 }
 countdown();const ticker=setInterval(countdown,1000);
 pay.onclick=async()=>{
  if(paid||inFlight||Date.now()/1000>=expires)return;
- inFlight=true;pay.disabled=true;pay.textContent='Processing demo payment…';statusLine.textContent='';
+ inFlight=true;pay.disabled=true;pay.textContent='Processing simulated payment…';statusLine.textContent='';
  try{
   const response=await fetch(location.pathname,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({simulate:true})});
-  const result=await response.json();if(!response.ok)throw Error(result.error?.message||'Demo payment failed. Please try again.');
+  const result=await response.json();if(!response.ok)throw Error(result.error?.message||'Simulated payment failed. Please try again.');
   paid=true;clearInterval(ticker);
   document.getElementById('paymentState').textContent='PAID';document.getElementById('paymentState').classList.add('paid');
   document.getElementById('paymentForm').hidden=true;document.getElementById('success').hidden=false;
   statusLine.textContent='Test payment successful. Order placed. Return to Genie to track it.';
- }catch(error){statusLine.textContent=error.message;pay.textContent='Retry demo payment';pay.disabled=Date.now()/1000>=expires}
+ }catch(error){statusLine.textContent=error.message;pay.textContent='Retry simulated payment';pay.disabled=Date.now()/1000>=expires}
  finally{inFlight=false}
 };
 </script>

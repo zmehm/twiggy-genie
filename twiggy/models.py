@@ -188,6 +188,7 @@ class OrderEvent(Model):
 
 
 class OrderView(Model):
+    restaurant_name: str | None = None
     order_id: str
     status: str
     cart: CartView

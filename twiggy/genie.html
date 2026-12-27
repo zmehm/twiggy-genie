@@ -84,6 +84,7 @@ aside{width:310px;flex-shrink:0}
 .recommendation-copy button{margin-top:12px;padding:8px 12px;font-size:12px;width:100%}
 @media(max-width:700px){main{flex-direction:column;padding:12px;gap:16px}#chatPane{width:100%;height:76dvh;padding:14px}aside{width:100%}#chatPane h1{font-size:30px}.recommendation-photo{height:110px}.recommendation-copy{padding:10px}.recommendations{gap:8px}#feed article{max-width:95%}}
 [hidden]{display:none!important}.tool-progress{font-size:12px;color:#778172;margin:10px 0}.photo-fallback{background:#f3eee5;color:#8d8170;min-height:145px;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
+ .order-card{border:1px solid #dce7d5!important;background:#f5faf1!important;white-space:normal!important}.order-card h2{color:#285c3b;font-size:20px;margin-bottom:10px}.order-card p{margin:7px 0}.order-card strong{display:block;font-size:20px;margin:12px 0}
 </style>
 <style>
 .auth-page{background:radial-gradient(ellipse at top left,#ffe9dd,transparent 55%),#faf8f5;min-height:100vh}
@@ -107,8 +108,9 @@ aside{width:310px;flex-shrink:0}
 .auth-page .signup-preferences #prefs{padding:0;gap:12px}
 .auth-page #authButtons .primary{font-weight:650;border-radius:12px;box-shadow:0 4px 12px #d6532e20}
 @media(max-width:600px){.auth-page #profileBox{padding:24px!important;margin:20px auto!important;width:calc(100% - 24px)!important;max-height:none!important}}
+#account{align-items:center;gap:10px}.auth-link{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 16px;border-radius:12px;color:#52594f;text-decoration:none;font-size:14px;font-weight:600;white-space:nowrap}.auth-link:hover{background:#fff0e7;color:#bd4222}.auth-link[href="/signup"]{background:#d6532e;color:white}.auth-link[href="/signup"]:hover{background:#bd4222}#account button{font-size:14px;min-height:42px}header{gap:10px}@media(max-width:600px){#account{width:100%;gap:6px}#account .auth-link,#account button{padding:8px 11px}header{padding:12px 16px}}
 </style>
-<header><strong>✦ Genie</strong><small>by Twiggy</small><div id="account"><select id="city" aria-label="City"></select> <select id="diet" aria-label="Diet"><option value="veg">Vegetarian</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option><option value="nonveg">Non-veg</option></select> <button id="fresh">New demo</button><a class="auth-link" href="/login">Log in</a><a class="auth-link" href="/signup">Sign up</a><button id="settings">Profile</button></div></header>
+<header><strong>✦ Genie</strong><small>by Twiggy</small><div id="account"><select id="city" aria-label="City"></select> <select id="diet" aria-label="Diet"><option value="veg">Vegetarian</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option><option value="nonveg">Non-veg</option></select> <button id="fresh">Start fresh</button><a class="auth-link" href="/login">Log in</a><a class="auth-link" href="/signup">Sign up</a><button id="settings">Profile</button></div></header>
 <dialog id="profileBox">
 <h2>Account & delivery</h2>
 <div id="credentials"><label for="email">Email address</label><input type="email" id="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><button type="button" id="showPassword">Show password</button><small id="passwordHint"></small></div>
@@ -185,7 +187,7 @@ function finishProgress(trace,ok=true){
 async function call(name,args={},silent=false){
  const trace=silent?null:toolProgress(name)
  const response=await fetch('/mcp',{method:'POST',headers:{Authorization:'Bearer '+token,Accept:'application/json, text/event-stream','Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:crypto.randomUUID(),method:'tools/call',params:{name,arguments:args}})})
- if(!response.ok)throw Error('Connection failed. Start a new demo.')
+ if(!response.ok)throw Error('Connection failed. Start a fresh session.')
  const {result,error}=await response.json()
  const data=result?.structuredContent
  if(trace){
@@ -198,7 +200,7 @@ async function call(name,args={},silent=false){
 function draw(c){
  basket=c
  cart.replaceChildren()
- el('address').textContent=c.address?.label
+ el('address').textContent=(c.address?.label||'').replace(/^Demo\s+/i,'')
  if(!c.items.length)node(cart,'p','Your cart is empty.')
  for(const {dish,quantity,line_total} of c.items){
  const row=node(cart,'div','','row')
@@ -279,7 +281,7 @@ async function checkPayment(){
    paymentStatusNode.textContent='Test payment verified. Order placed.'
    order=await call('track_order',{order_id:p.order_id})
    draw(await call('view_cart'))
-   follow(order)
+   showOrder(order);follow(order)
    await say('Test payment successful. Order placed for ₹'+order.cart.total+'. Ask me to track it.')
   }else if(p.expired){
    paymentStatusNode.textContent='Test payment expired. Review your cart again.'
@@ -288,13 +290,29 @@ async function checkPayment(){
  }finally{paymentChecking=false}
 }
 setInterval(()=>{if(pendingPayment&&!busy)checkPayment().catch(()=>{})},5000)
+const orderCards=new Map()
+function showOrder(current){
+ let card=orderCards.get(current.order_id)
+ if(!card||!card.isConnected){card=node(feed,'article','','order-card');orderCards.set(current.order_id,card)}
+ card.replaceChildren()
+ const labels={PLACED:'Order placed',ACCEPTED:'Order accepted',PREPARING:'Preparing your food',OUT_FOR_DELIVERY:'Out for delivery',DELIVERED:'Delivered ✓',CANCELLED:'Order cancelled'}
+ node(card,'h2',labels[current.status]||current.status)
+ if(current.restaurant_name)node(card,'p',current.restaurant_name)
+ for(const item of current.cart.items)node(card,'p',item.quantity+' × '+item.dish.name)
+ node(card,'strong','₹'+current.cart.total)
+ if(current.cart.address)node(card,'p','Delivery address: '+current.cart.address.label.replace(/^Demo\s+/i,''))
+ const details=node(card,'details','');node(details,'summary','View order details')
+ node(details,'small','Order reference: '+current.order_id)
+ for(const event of current.events||[])node(details,'p',(labels[event.status]||event.status)+' · '+new Date(event.occurred_at*1000).toLocaleTimeString())
+ return card
+}
 async function chat(raw){
  node(feed,'article',raw,'mine')
  if(quote&&/^yes[.!]?$/i.test(raw.trim()))return approve(quote)
  quote=null
  if(order&&/^(track|cancel)( my)?( order)?$/i.test(raw.trim())){
   Object.assign(order,await call(raw.toLowerCase().startsWith('cancel')?'cancel_order':'track_order',{order_id:order.order_id}))
-  return say(order.status)
+  showOrder(order);return
  }
  const response=await fetch('/api/chat',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({message:raw})})
  if(!response.ok)throw Error('Chat unavailable')
@@ -314,6 +332,7 @@ async function chat(raw){
    }
    if(event.result){
     finishProgress(trace)
+    if(lastCall?.name==='track_order'&&event.result.order_id){order=event.result;showOrder(order)}
     if(lastCall?.name==='search_restaurants'&&Array.isArray(event.result)){
      recommendations(event.result,lastCall.args.constraints)
     }
@@ -322,6 +341,7 @@ async function chat(raw){
    if(event.preview)await preview()
    if(event.text){
     pending.remove()
+    if(lastCall?.name==='track_order'&&order)continue
     line??=node(feed,'article','')
     line.append(event.text)
    }
@@ -348,7 +368,7 @@ async function follow(current){
     const event=JSON.parse(line.slice(6))
     if(event.status==='PLACED')continue
     current.status=event.status
-    await say('Order '+current.order_id.slice(-5)+' · '+event.status.replaceAll('_',' ').toLowerCase())
+    showOrder(current)
     feed.scrollTop=feed.scrollHeight
    }
   }
@@ -366,12 +386,12 @@ function showProfile(profile){
  if(profile.budget!=null)labels.push('Preference ₹'+profile.budget)
  for(const label of labels){const chip=node(el('filterChips'),'button',label);chip.onclick=()=>el('filterBox').showModal()}
  accountBudget=profile.budget
- el('budgetText').textContent=accountBudget==null?'Demo checkout · No spending limit':'Demo checkout · ₹'+accountBudget+' spending preference'
+ el('budgetText').textContent=accountBudget==null?'No spending limit':'₹'+accountBudget+' spending preference'
  el('city').value=el('location').value=profile.city
  el('diet').value=el('restriction').value=profile.diet
  el('budget').value=profile.budget??''
  el('allergies').value=profile.allergens.join(', ')
- for(const k of ['label','lat','lng'])el(k).value=profile.address?.[k]??''
+ for(const k of ['label','lat','lng'])el(k).value=k==='label'?(profile.address?.label||'').replace(/^Demo\s+/i,''):(profile.address?.[k]??'')
 }
 function readProfile(){
  const address={}
@@ -477,7 +497,7 @@ document.querySelector('#chatPane form').onsubmit=e=>{
  e.preventDefault()
  if(!input.value.trim())return
  if(busy){
-  if(!queuedChat){queuedChat={message:input.value,token};input.value='';el('status').textContent='Message queued. Sending as soon as the current update finishes…'}
+  if(!queuedChat){queuedChat={message:input.value,token};input.value=''}
   return
  }
  const message=input.value
