@@ -1,0 +1,11 @@
+{
+  "client": "MCP Inspector CLI",
+  "passed": true,
+  "checks": [
+    "Inspector missing/invalid bearer rejection",
+    "Inspector authenticated connection and eight typed tool schemas",
+    "Inspector missing/invalid confirmation rejection",
+    "Inspector cart isolation, foreign confirmation and changed-cart rejection"
+  ],
+  "sample_intents_rerun": 0
+}
