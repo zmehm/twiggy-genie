@@ -6,6 +6,17 @@ Diet = Literal["veg", "jain", "eggetarian", "nonveg"]
 Allergen = Literal["peanut", "tree_nut", "dairy", "gluten", "soy", "egg", "shellfish"]
 ALIASES = {"peanuts": "peanut", "nuts": "tree_nut", "tree nuts": "tree_nut", "tree_nuts": "tree_nut", "milk": "dairy", "eggs": "egg", "soya": "soy"}
 
+def normalize_diet(value):
+    if value is None:
+        return None
+    value = value.strip().lower() if isinstance(value, str) else value
+    return {"non-veg": "nonveg", "non_veg": "nonveg", "vegetarian": "veg"}.get(value, value)
+
+def normalize_allergens(value):
+    if not isinstance(value, list):
+        raise ValueError("allergens must be a list")
+    return sorted(set(ALIASES.get(str(x).lower().strip(), str(x).lower().strip()) for x in value))
+
 
 class Model(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -28,14 +39,12 @@ class Profile(Model):
     @field_validator("diet", mode="before")
     @classmethod
     def normalize_diet(cls, value):
-        return {"non-veg": "nonveg", "non_veg": "nonveg", "vegetarian": "veg"}.get(value, value)
+        return normalize_diet(value)
 
     @field_validator("allergens", mode="before")
     @classmethod
     def normalize_allergens(cls, value):
-        if not isinstance(value, list):
-            raise ValueError("allergens must be a list")
-        return sorted(set(ALIASES.get(str(x).lower().strip(), str(x).lower().strip()) for x in value))
+        return normalize_allergens(value)
 
     @field_validator("city")
     @classmethod
@@ -58,6 +67,8 @@ class Login(Model):
 
 
 class Constraints(Model):
+    _normalize_diet = field_validator("diet", mode="before")(normalize_diet)
+    _normalize_allergens = field_validator("avoid_allergens", mode="before")(normalize_allergens)
     max_total: int | None = Field(default=None, ge=1, le=100000, description="Hard cart total cap in rupees")
     max_eta_minutes: int | None = Field(default=None, ge=1, le=240)
     min_spice: int | None = Field(default=None, ge=0, le=5)
