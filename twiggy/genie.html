@@ -486,6 +486,8 @@ run(async()=>{
   el('account').hidden=true
   const box=el('profileBox')
   box.style.cssText='position:relative;inset:auto;margin:48px auto;width:min(440px,90%);max-height:none'
+  box.setAttribute('open','')
+  box.style.display='block'
   box.querySelector('h2').textContent=signup?'Create your Genie account':'Welcome back'
   el('email').placeholder='Email address'
   el('password').placeholder='Password'
