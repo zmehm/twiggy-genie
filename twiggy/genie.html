@@ -120,6 +120,8 @@ aside{width:310px;flex-shrink:0}
 <label>Optional spending preference (₹)<input type="number" id="budget" min="1" placeholder="No limit — leave blank"></label>
 <label>Allergens, comma separated<input id="allergies" placeholder="peanut, dairy"></label>
 <label>Delivery address<input id="label"></label>
+<button type="button" id="currentLocation">◎ Use current location</button>
+<small id="locationStatus" role="status"></small>
 <input type="hidden" id="lat">
 <input type="hidden" id="lng">
 </fieldset>
@@ -372,6 +374,16 @@ function readProfile(){
  }
  return {city:el('location').value,diet:el('restriction').value,budget:el('budget').value.trim()?Number(el('budget').value):null,
   allergens:el('allergies').value.split(',').map(a=>a.trim()).filter(Boolean),address}
+}
+el('currentLocation').onclick=()=>{
+ const status=el('locationStatus');status.textContent='Requesting location permission…'
+ if(!navigator.geolocation){status.textContent='Location is unavailable in this browser.';return}
+ navigator.geolocation.getCurrentPosition(position=>{
+  el('lat').value=position.coords.latitude;el('lng').value=position.coords.longitude
+  status.textContent='Current location ready. Add or edit the delivery address, then save.'
+ },error=>{
+  status.textContent=error.code===1?'Location permission was declined. You can enter your address manually.':'Could not get your location. Try again or enter your address manually.'
+ },{enableHighAccuracy:true,timeout:12000,maximumAge:60000})
 }
 async function activate(newToken,registered){
  tracking?.abort()
