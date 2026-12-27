@@ -110,6 +110,69 @@ aside{width:310px;flex-shrink:0}
 @media(max-width:600px){.auth-page #profileBox{padding:24px!important;margin:20px auto!important;width:calc(100% - 24px)!important;max-height:none!important}}
 #account{align-items:center;gap:10px}.auth-link{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 16px;border-radius:12px;color:#52594f;text-decoration:none;font-size:14px;font-weight:600;white-space:nowrap}.auth-link:hover{background:#fff0e7;color:#bd4222}.auth-link[href="/signup"]{background:#d6532e;color:white}.auth-link[href="/signup"]:hover{background:#bd4222}#account button{font-size:14px;min-height:42px}header{gap:10px}@media(max-width:600px){#account{width:100%;gap:6px}#account .auth-link,#account button{padding:8px 11px}header{padding:12px 16px}}
 </style>
+<style>
+/* Shared chat and account theme. System fonts keep the first render local. */
+:root{--ink:#30241f;--accent:#c84216;--line:#eadfd6;--cream:#fff6ee;--lift:0 8px 30px #6025000a}
+body{font-family:"Avenir Next","Segoe UI Variable", "Segoe UI",system-ui,sans-serif;color:var(--ink);background:#faf7f3}
+header{padding:13px max(4%,calc(50% - 596px));border-color:var(--line)}
+header strong{font-size:30px;font-weight:850;letter-spacing:-1.6px;color:var(--accent)}
+header small{font-weight:600}
+small,summary,.tool-progress{color:#736359}
+button,select,.auth-link{border-color:var(--line);border-radius:12px;font-weight:550;transition:background .18s,box-shadow .18s,transform .18s,border-color .18s}
+select{cursor:pointer;padding:9px;background:#fcfaf8}
+button:enabled:hover,.auth-link:hover,select:hover{border-color:#efab8a;background:#fff4ea;transform:translateY(-1px)}
+button:enabled:active{transform:scale(.97)}
+button.primary,.auth-link[href="/signup"]{color:white;background:var(--accent);box-shadow:0 4px 10px #bc43151c;font-weight:650}
+button.primary:enabled:hover,.auth-link[href="/signup"]:hover{background:#a83310;box-shadow:0 5px 14px #cc491533}
+:focus-visible{outline:3px solid #ad451e;outline-offset:3px}
+#filterBar,main{max-width:1240px;margin:auto}
+#filterBar{align-items:center;padding:16px 24px!important}
+#filterBar button{font-size:13px;border-radius:24px;padding:8px 15px}
+#filterChips button{color:#24604a;background:#edf6ed;border-color:#cde2d3}
+main{padding-top:0;gap:20px}
+#chatPane,aside,dialog{border:1px solid var(--line);box-shadow:var(--lift);border-radius:24px}
+#chatPane{height:calc(100dvh - 170px);min-height:400px;padding:18px}
+#feed{scrollbar-width:thin;scrollbar-color:#ead9cc transparent;padding:2px 4px 16px}
+#chatPane h1{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(110deg,#fff4e8,#ffebd5);border-radius:19px;margin:0 0 18px;padding:clamp(24px,4vw,52px) 5%;font:750 clamp(34px,4vw,56px)/1.08 "Segoe UI Variable","Segoe UI",system-ui,sans-serif;letter-spacing:-.052em;color:var(--accent)}
+#chatPane h1::first-line{color:var(--ink)}
+#chatPane h1::after{content:"";position:absolute;inset:3% 3% 3% auto;width:34%;z-index:-1;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 200'%3E%3Ccircle cx='132' cy='106' r='86' fill='%23ffdaaa'/%3E%3Cellipse cx='128' cy='176' rx='76' ry='8' fill='%23edba8a'/%3E%3Cg stroke='%23533323' stroke-width='5' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M142 102L219 14M160 105L241 36' stroke-width='7'/%3E%3Cpath fill='%23fffaf0' d='M45 99Q48 74 76 75Q94 44 125 66Q151 50 166 74Q200 72 208 99Z'/%3E%3Cpath fill='%23699756' d='M94 102Q59 106 60 80Q90 74 94 102Q87 71 109 67Q118 91 94 102Z'/%3E%3Ccircle cx='148' cy='91' r='22' fill='%23fffaf0'/%3E%3Ccircle cx='148' cy='91' r='10' fill='%23ffb528' stroke='none'/%3E%3Cpath fill='%23fff9ee' d='M93 154H158V174H93Z'/%3E%3Cpath fill='%23f76731' d='M38 99H214Q201 164 126 164Q51 164 38 99Z'/%3E%3Cpath d='M50 117H202' stroke='%23ffdda8'/%3E%3Cpath d='M110 132v2m32-2v2m-23 3q7 9 14 0' fill='none'/%3E%3Cpath d='M89 49q-15-9 0-25M117 43q-17-12-2-29' stroke='%23ca5a2a' fill='none'/%3E%3C/g%3E%3Cpath fill='%23bc431b' d='M31 28l5 15 15 5-15 5-5 15-5-15-15-5 15-5zM226 114l4 12 12 4-12 4-4 12-4-12-12-4 12-4z'/%3E%3C/svg%3E")}
+#ideas{gap:8px;margin-bottom:22px}
+#ideas button{margin:0;padding:10px 14px;font-size:14px;border-radius:24px}
+#ideas button::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#eb5428;margin-right:8px}
+#ideas button:nth-child(2)::before{background:#e8a129}
+#ideas button:nth-child(3)::before{background:#448257}
+#feed article{background:#f7f4f0;border-radius:5px 18px 18px;line-height:1.6;width:fit-content}
+#feed .mine{background:#ffe6d6;color:#723015;border-radius:18px 5px 18px 18px}
+#feed .order-card{width:100%}
+#feed>small:not(.tool-progress)::before{content:"";display:inline-block;width:8px;height:8px;background:var(--accent);border-radius:50%;margin-right:8px;animation:breathe 1s infinite alternate}
+@keyframes breathe{to{opacity:.35;transform:scale(.7)}}
+#chatPane form{padding:8px;gap:5px;border:1px solid #e2cfc0;box-shadow:0 3px 14px #6620000a;border-radius:18px}
+#chatPane form:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px #ffebde}
+#prompt:focus{outline:none}
+#chatPane form button{padding:12px 20px}
+.recommendation{display:flex;flex-direction:column;box-shadow:var(--lift);transition:transform .2s,box-shadow .2s}
+.recommendation-copy{flex:1;display:flex;flex-direction:column;overflow-wrap:anywhere}
+.recommendation-copy h3{font-size:16px;letter-spacing:-.3px}
+.recommendation-copy p{color:#824124;font-weight:600}
+.recommendation-copy button{margin-top:auto;font-size:14px}
+.recommendation-copy small:last-of-type{margin-bottom:12px}
+@media(hover:hover){.recommendation:hover{transform:translateY(-2px);box-shadow:0 6px 18px #54260618}}
+aside{width:320px;padding:22px;max-height:calc(100dvh - 120px);overflow:auto;overflow-wrap:anywhere}
+aside>h2{letter-spacing:-.6px;margin-bottom:12px}
+aside>h2::before{content:"";display:inline-block;vertical-align:-4px;width:26px;height:26px;margin-right:10px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c84216' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M4 8h16l1 13H3ZM8 10V6a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E")}
+#address{display:block;padding-bottom:16px;border-bottom:1px dashed var(--line)}
+#cart>p:only-child{text-align:center;padding:26px 6px;background:var(--cream);border-radius:14px;font-weight:600}
+#cart>.row{gap:8px}#cart>.row>b{flex:1;min-width:50%}
+#cart .row .row{padding:0;gap:10px;border:0;color:var(--accent)}
+#cart .row button{padding:4px 11px;background:var(--cream)}
+#cart>.primary{width:100%;padding:13px}
+#status:empty{display:none}
+aside>small:last-of-type{display:block;margin-top:14px}
+dialog::backdrop{background:#301a105c;backdrop-filter:blur(4px)}
+@media(max-width:970px){header{flex-wrap:wrap;position:static;padding:10px 16px}#account{width:100%;gap:6px}#account>*{flex:auto;text-align:center}main{display:flex;flex-direction:column;padding:0 12px 18px}#filterBar{padding:10px 14px!important}#chatPane,aside{width:100%;position:static;flex:none}#chatPane{height:68dvh;padding:12px}aside{margin:0;max-height:none}}
+@media(max-width:600px){#account button,#account select,#account .auth-link{font-size:13px;padding:7px;min-height:36px}#chatPane h1{font-size:clamp(23px,6.9vw,34px);padding:26px 4%}#ideas{gap:6px}#ideas button{font-size:12px;padding:8px 10px}#chatPane form button{padding:10px}#prompt{padding:8px 5px}.recommendations{grid-template-columns:1fr}.recommendation-photo{height:145px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
 <header><strong>✦ Genie</strong><small>by Twiggy</small><div id="account"><select id="city" aria-label="City"></select> <select id="diet" aria-label="Diet"><option value="veg">Vegetarian</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option><option value="nonveg">Non-veg</option></select> <button id="fresh">Start fresh</button><a class="auth-link" href="/login">Log in</a><a class="auth-link" href="/signup">Sign up</a><button id="settings">Profile</button></div></header>
 <dialog id="profileBox">
 <h2>Account & delivery</h2>
