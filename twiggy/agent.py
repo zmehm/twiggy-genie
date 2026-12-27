@@ -44,6 +44,12 @@ def search_arguments(args):
         descriptors = {"light", "meal", "lunch", "dinner", "breakfast", "food", "jain",
                        "vegetarian", "veg", "gluten", "free", "friendly"}
         words = re.findall(r"[a-z]+", query.lower())
+        if words and set(words) <= {"spicy", "food", "meal", "something", "options"} and "spicy" in words:
+            args["query"] = None
+            constraints = dict(args.get("constraints") or {})
+            constraints["min_spice"] = max(3, constraints.get("min_spice") or 0)
+            args["constraints"] = constraints
+            return args
         dessert_words = {"dessert", "desserts", "sweet", "sweets"}
         if dessert_words.intersection(words) and set(words) <= dessert_words | {"food", "options", "vegetarian", "veg", "please"}:
             args["query"] = None
