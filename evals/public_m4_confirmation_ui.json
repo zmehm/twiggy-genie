@@ -1,0 +1,16 @@
+{
+  "base_url": "https://twiggy-genie-6nco.onrender.com",
+  "server_revision": "216c9d5",
+  "deployment_status": "Deploy succeeded|Live",
+  "method": "Public browser UI on the existing isolated demo-test account",
+  "passed": true,
+  "steps": [
+    "Added one eligible Idli Sambar Combo at INR343 using a recommendation card.",
+    "Review order displayed one item and INR343 total with Reply yes to confirm; no payment page opened before approval.",
+    "Typed yes in chat; only then the test-payment card appeared for INR343, pending payment.",
+    "Opened the demo QR checkout; simulated payment reached PAID and confirmed that the order was placed."
+  ],
+  "real_money": false,
+  "sample_intents_rerun": 0,
+  "scope": "UI confirmation/payment check complements the separate four-turn live Groq ordering and edit trace. Not a new full-suite score."
+}

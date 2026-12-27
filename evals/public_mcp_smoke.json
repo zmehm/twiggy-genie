@@ -4,9 +4,10 @@
   "checks": [
     "readiness and missing/invalid bearer rejection",
     "official MCP client initialization and eight typed tools",
+    "eight-tool MCP preview-confirm checkout without payment handoff",
     "safe catalogue, cart, preview, placement, replay rejection, tracking and cancellation",
     "cross-user order isolation"
   ],
-  "seconds": 86.345,
+  "seconds": 85.122,
   "sample_intents_rerun": 0
 }
