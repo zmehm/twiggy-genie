@@ -24,7 +24,7 @@ def test_test_payment_gates_web_checkout_and_atomically_places_once(client,heade
     assert client.get('/api/cart',headers=headers).json()['items']
     page=client.get(path)
     assert 'No money will be charged' in page.text and 'PhonePe' in page.text and 'Google Pay' in page.text
-    assert 'QR code for this Twiggy demo checkout' in page.text and 'Simulate payment' in page.text
+    assert 'QR code for this Twiggy simulated checkout' in page.text and 'Simulate payment' in page.text
     assert '__AMOUNT__' not in page.text and '__QR__' not in page.text
     assert client.post(path,json={'simulate':False}).status_code==400
     with ThreadPoolExecutor(max_workers=2) as pool:
